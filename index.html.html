@@ -1,0 +1,4229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจัดการเครื่องมือแพทย์ - โรงพยาบาลยางชุมน้อย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #005B8E;
+    --primary-light: #0077B6;
+    --primary-dark: #003F63;
+    --accent: #00B4D8;
+    --accent2: #48CAE4;
+    --success: #2D9B4F;
+    --warning: #E07B00;
+    --danger: #C0392B;
+    --info: #2475B0;
+    --bg: #F0F4F8;
+    --bg2: #E4EBF2;
+    --card: #FFFFFF;
+    --border: #C8D9E8;
+    --text: #1A2F42;
+    --text2: #4A6274;
+    --text3: #7A95A8;
+    --sidebar-w: 260px;
+    --header-h: 64px;
+    --shadow: 0 2px 12px rgba(0,91,142,0.10);
+    --shadow-hover: 0 6px 24px rgba(0,91,142,0.16);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    font-size: 15px;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+    min-height: 100vh;
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .sidebar-logo .hospital-icon {
+    width: 48px; height: 48px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 10px;
+    border: 1.5px solid rgba(255,255,255,0.25);
+  }
+
+  .sidebar-logo h1 {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sidebar-logo span {
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 0;
+    overflow-y: auto;
+  }
+
+  .nav-section-label {
+    padding: 12px 20px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    color: rgba(255,255,255,0.75);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .nav-item:hover {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border-left-color: rgba(255,255,255,0.4);
+  }
+
+  .nav-item.active {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .nav-item .nav-icon {
+    font-size: 18px;
+    width: 20px;
+    text-align: center;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 14px 20px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    flex-shrink: 0;
+  }
+
+  .user-info .name { color: #fff; font-size: 13px; font-weight: 600; }
+  .user-info .role { color: rgba(255,255,255,0.5); font-size: 11px; }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    height: var(--header-h);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .page-title { font-size: 18px; font-weight: 700; color: var(--text); }
+  .page-subtitle { font-size: 13px; color: var(--text3); margin-top: 1px; }
+
+  .topbar-actions {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,91,142,0.3); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--primary); background: rgba(0,91,142,0.04); }
+
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #24834A; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-info { background: var(--info); color: #fff; }
+
+  .content { padding: 24px 28px; flex: 1; }
+
+  /* ===== STAT CARDS ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s;
+  }
+  .stat-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+  .stat-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .stat-icon.blue { background: #EBF5FF; }
+  .stat-icon.green { background: #E8F8EE; }
+  .stat-icon.orange { background: #FFF3E2; }
+  .stat-icon.red { background: #FDECEA; }
+
+  .stat-value { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text3); margin-top: 4px; font-weight: 500; }
+  .stat-change { font-size: 11px; margin-top: 6px; font-weight: 600; }
+  .stat-change.up { color: var(--success); }
+  .stat-change.down { color: var(--danger); }
+
+  /* ===== CARDS & PANELS ===== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .card-header h3 { font-size: 15px; font-weight: 700; color: var(--text); }
+  .card-header .header-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  .card-body { padding: 20px; }
+
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead th {
+    background: #F4F7FA;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1.5px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #EDF1F5;
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: #F6F9FC; }
+
+  tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+  }
+
+  /* ===== BADGES ===== */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .badge-success { background: #E6F7ED; color: #1E7A3C; }
+  .badge-success .badge-dot { background: #2D9B4F; }
+  .badge-warning { background: #FFF0DC; color: #A05A00; }
+  .badge-warning .badge-dot { background: #E07B00; }
+  .badge-danger { background: #FDECEA; color: #A02820; }
+  .badge-danger .badge-dot { background: #C0392B; }
+  .badge-info { background: #E8F2FB; color: #165A94; }
+  .badge-info .badge-dot { background: #2475B0; }
+  .badge-gray { background: #EDF0F3; color: #5A6A78; }
+  .badge-gray .badge-dot { background: #8A9BAC; }
+
+  /* ===== SEARCH & FILTER ===== */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: #fff;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border 0.2s;
+  }
+  .search-box input:focus { border-color: var(--primary); }
+
+  .search-box .search-icon {
+    position: absolute;
+    left: 11px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: var(--text3);
+  }
+
+  select {
+    padding: 9px 32px 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: #fff;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%237A95A8' d='M7 10l5 5 5-5H7z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+  select:focus { border-color: var(--primary); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(-20px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .modal-header h3 { font-size: 16px; font-weight: 700; }
+  .modal-header .close-btn {
+    margin-left: auto; width: 32px; height: 32px;
+    border: none; background: var(--bg);
+    border-radius: 50%; cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    color: var(--text2); transition: all 0.2s;
+  }
+  .modal-header .close-btn:hover { background: var(--bg2); color: var(--text); }
+
+  .modal-body { padding: 22px; }
+  .modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+
+  /* ===== FORM ===== */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--text2); }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-family: inherit;
+    color: var(--text); background: #fff;
+    outline: none; transition: border 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--primary); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  /* ===== TABS ===== */
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+  .tab {
+    padding: 10px 18px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; color: var(--text3); border-bottom: 2px solid transparent;
+    margin-bottom: -2px; transition: all 0.2s; white-space: nowrap;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab:hover:not(.active) { color: var(--text2); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== PAGES ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== ALERT ===== */
+  .alert {
+    padding: 12px 16px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .alert-warning { background: #FFF3E2; color: #7A4400; border-left: 4px solid #E07B00; }
+  .alert-danger { background: #FDECEA; color: #7A1C14; border-left: 4px solid #C0392B; }
+  .alert-success { background: #E8F8EE; color: #135A28; border-left: 4px solid #2D9B4F; }
+  .alert-info { background: #E8F2FB; color: #0D3D66; border-left: 4px solid #2475B0; }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar {
+    height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+
+  /* ===== GRID ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ===== ACTION ICON BTNS ===== */
+  .icon-btn {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer; transition: all 0.15s;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--text2);
+  }
+  .icon-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(0,91,142,0.05); }
+  .icon-btn.edit:hover { border-color: var(--info); color: var(--info); background: rgba(36,117,176,0.05); }
+  .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); background: rgba(192,57,43,0.05); }
+
+  /* ===== EQUIPMENT DETAIL LAYOUT ===== */
+  .equip-img-placeholder {
+    width: 100%; height: 180px;
+    background: linear-gradient(135deg, #EBF5FF 0%, #D0E8F8 100%);
+    border-radius: var(--radius);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 48px; color: var(--primary-light);
+    gap: 8px; border: 1px solid var(--border);
+  }
+  .equip-img-placeholder span { font-size: 13px; color: var(--text3); font-weight: 500; }
+
+  /* ===== NOTIFICATION DOT ===== */
+  .notif-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--danger);
+    display: inline-block;
+    margin-left: 4px;
+  }
+
+  .repair-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid #EDF1F5;
+  }
+  .repair-item:last-child { border-bottom: none; }
+  .repair-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  .timeline { padding: 0; list-style: none; }
+  .timeline li { position: relative; padding: 0 0 18px 28px; }
+  .timeline li::before {
+    content: '';
+    position: absolute; left: 7px; top: 8px;
+    width: 1px; height: 100%; background: var(--border);
+  }
+  .timeline li:last-child::before { display: none; }
+  .timeline li::after {
+    content: '';
+    position: absolute; left: 2px; top: 5px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--primary); border: 2px solid #fff;
+    box-shadow: 0 0 0 1.5px var(--primary);
+  }
+  .timeline .t-time { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .timeline .t-text { font-size: 13px; color: var(--text); font-weight: 500; }
+  .timeline .t-by { font-size: 11px; color: var(--text3); }
+
+  /* ===== PRINT ===== */
+  @media print {
+    .sidebar, .topbar, .topbar-actions, .btn, .filter-bar { display: none !important; }
+    .main { margin-left: 0 !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+
+  @media (max-width: 1200px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="hospital-icon">🏥</div>
+    <h1>โรงพยาบาลยางชุมน้อย</h1>
+    <span>จังหวัดศรีสะเกษ</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">หลัก</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> ภาพรวมระบบ
+    </div>
+    <div class="nav-item" onclick="showPage('equipment')">
+      <span class="nav-icon">🔬</span> ทะเบียนเครื่องมือ
+    </div>
+    <div class="nav-item" onclick="showPage('maintenance')">
+      <span class="nav-icon">🔧</span> การซ่อมแซมเครื่องมือ
+      <span class="nav-badge" id="repairBadge">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('pm')">
+      <span class="nav-icon">🛠️</span> การบำรุงรักษา
+    </div>
+    <div class="nav-item" onclick="showPage('calibration')">
+      <span class="nav-icon">⚖️</span> สอบเทียบ/ตรวจสอบ
+    </div>
+    <div class="nav-item" onclick="showPage('borrow')">
+      <span class="nav-icon">📋</span> ยืม-คืน เครื่องมือ
+    </div>
+
+    <div class="nav-section-label">คลังสินค้า</div>
+    <div class="nav-item" onclick="showPage('inventory')">
+      <span class="nav-icon">📦</span> วัสดุสิ้นเปลือง
+    </div>
+    <div class="nav-item" onclick="showPage('purchase')">
+      <span class="nav-icon">🛒</span> จัดซื้อ-จัดจ้าง
+    </div>
+
+    <div class="nav-section-label">รายงาน</div>
+    <div class="nav-item" onclick="showPage('reports')">
+      <span class="nav-icon">📈</span> รายงานและสถิติ
+    </div>
+    <div class="nav-item" onclick="showPage('settings')">
+      <span class="nav-icon">⚙️</span> ตั้งค่าระบบ
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-avatar">สม</div>
+    <div class="user-info">
+      <div class="name">สมชาย ใจดี</div>
+      <div class="role">ช่างเทคนิคการแพทย์</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="topbarTitle">ภาพรวมระบบเครื่องมือแพทย์</div>
+      <div class="page-subtitle" id="topbarSub">โรงพยาบาลยางชุมน้อย • อัปเดตล่าสุด: วันนี้ 08:30 น.</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ พิมพ์รายงาน</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addEquipModal')">➕ เพิ่มเครื่องมือ</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- ALERTS -->
+      <div class="alert alert-danger">
+        ⚠️ <div><strong>แจ้งเตือนด่วน:</strong> เครื่องมือ 3 รายการครบกำหนดซ่อมบำรุง / สอบเทียบ ภายใน 7 วัน กรุณาดำเนินการโดยเร็ว</div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">🔬</div>
+          <div>
+            <div class="stat-value">248</div>
+            <div class="stat-label">เครื่องมือแพทย์ทั้งหมด</div>
+            <div class="stat-change up">▲ 5 เพิ่มในเดือนนี้</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div>
+            <div class="stat-value">218</div>
+            <div class="stat-label">พร้อมใช้งาน</div>
+            <div class="stat-change up">87.9% ของทั้งหมด</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">🔧</div>
+          <div>
+            <div class="stat-value">18</div>
+            <div class="stat-label">กำลังซ่อมบำรุง</div>
+            <div class="stat-change down">▲ 3 เพิ่มจากสัปดาห์ที่แล้ว</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">⚠️</div>
+          <div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">ครบกำหนดสอบเทียบ</div>
+            <div class="stat-change down">ต้องดำเนินการด่วน</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- RECENT REPAIR -->
+        <div class="card">
+          <div class="card-header">
+            <span>🔧</span>
+            <h3>งานซ่อมแซมล่าสุด</h3>
+            <div class="header-actions">
+              <button class="btn btn-outline btn-sm" onclick="showPage('maintenance')">ดูทั้งหมด</button>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0 20px;">
+            <div class="repair-item">
+              <div class="repair-icon" style="background:#FFF0DC;">🩺</div>
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:13px;">เครื่อง EKG รุ่น 12-ลีด</div>
+                <div style="font-size:12px;color:var(--text3);">แผนกอายุรกรรม • เปลี่ยนสายนำสัญญาณ</div>
+              </div>
+              <span class="badge badge-warning">🔄 กำลังซ่อม</span>
+            </div>
+            <div class="repair-item">
+              <div class="repair-icon" style="background:#FDECEA;">💉</div>
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:13px;">เครื่องฟอกไต B.Braun</div>
+                <div style="font-size:12px;color:var(--text3);">แผนกไตเทียม • PM ประจำปี</div>
+              </div>
+              <span class="badge badge-success">✅ เสร็จแล้ว</span>
+            </div>
+            <div class="repair-item">
+              <div class="repair-icon" style="background:#E8F2FB;">🏥</div>
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:13px;">เตียงผู้ป่วย ICU (เตียง 3)</div>
+                <div style="font-size:12px;color:var(--text3);">ICU • ปรับระดับไม่ได้</div>
+              </div>
+              <span class="badge badge-danger">🆘 รอดำเนินการ</span>
+            </div>
+            <div class="repair-item">
+              <div class="repair-icon" style="background:#E6F7ED;">🌡️</div>
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:13px;">เครื่องวัดความดันอัตโนมัติ</div>
+                <div style="font-size:12px;color:var(--text3);">OPD • ผลการวัดคลาดเคลื่อน</div>
+              </div>
+              <span class="badge badge-info">🔍 ตรวจสอบ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CALIBRATION SCHEDULE -->
+        <div class="card">
+          <div class="card-header">
+            <span>⚖️</span>
+            <h3>กำหนดการสอบเทียบ (30 วันข้างหน้า)</h3>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>เครื่องมือ</th>
+                  <th>วันที่</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;font-size:13px;">Autoclave 134°C</div>
+                    <div style="font-size:11px;color:var(--text3);">งานจ่ายกลาง</div>
+                  </td>
+                  <td><span style="font-size:12px;color:var(--danger);font-weight:700;">2 มิ.ย. 68</span></td>
+                  <td><span class="badge badge-danger"><span class="badge-dot"></span>เกินกำหนด</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;font-size:13px;">เครื่องชั่ง Mettler</div>
+                    <div style="font-size:11px;color:var(--text3);">เภสัชกรรม</div>
+                  </td>
+                  <td><span style="font-size:12px;color:var(--warning);font-weight:700;">5 มิ.ย. 68</span></td>
+                  <td><span class="badge badge-warning"><span class="badge-dot"></span>ใกล้ครบกำหนด</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;font-size:13px;">Vital Signs Monitor</div>
+                    <div style="font-size:11px;color:var(--text3);">ICU</div>
+                  </td>
+                  <td><span style="font-size:12px;color:var(--warning);font-weight:700;">10 มิ.ย. 68</span></td>
+                  <td><span class="badge badge-warning"><span class="badge-dot"></span>ใกล้ครบกำหนด</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;font-size:13px;">เครื่องตรวจ CBC</div>
+                    <div style="font-size:11px;color:var(--text3);">ห้องปฏิบัติการ</div>
+                  </td>
+                  <td><span style="font-size:12px;color:var(--text2);">20 มิ.ย. 68</span></td>
+                  <td><span class="badge badge-info"><span class="badge-dot"></span>กำหนดการ</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;font-size:13px;">X-Ray Detector Panel</div>
+                    <div style="font-size:11px;color:var(--text3);">รังสีวิทยา</div>
+                  </td>
+                  <td><span style="font-size:12px;color:var(--text2);">28 มิ.ย. 68</span></td>
+                  <td><span class="badge badge-gray"><span class="badge-dot"></span>ปกติ</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px" class="grid-2">
+        <!-- DEPT SUMMARY -->
+        <div class="card">
+          <div class="card-header"><span>🏢</span><h3>สรุปตามแผนก</h3></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                  <span style="font-weight:600;">ER / IPD / LR</span>
+                  <span style="color:var(--text3);">52 เครื่อง</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:92%;background:var(--success);"></div></div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px;">พร้อมใช้งาน 92%</div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                  <span style="font-weight:600;">LAB (ห้องปฏิบัติการ)</span>
+                  <span style="color:var(--text3);">48 เครื่อง</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:88%;background:var(--primary);"></div></div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px;">พร้อมใช้งาน 88%</div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                  <span style="font-weight:600;">OPD / NCD / PCU</span>
+                  <span style="color:var(--text3);">65 เครื่อง</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:95%;background:var(--success);"></div></div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px;">พร้อมใช้งาน 95%</div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                  <span style="font-weight:600;">ทันตกรรม / กายภาพ / แผนไทย</span>
+                  <span style="color:var(--text3);">38 เครื่อง</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:84%;background:var(--accent);"></div></div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px;">พร้อมใช้งาน 84%</div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                  <span style="font-weight:600;">ห้องยา / งานคร. / IT / ส่วนกลาง</span>
+                  <span style="color:var(--text3);">45 เครื่อง</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:91%;background:var(--primary);"></div></div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px;">พร้อมใช้งาน 91%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY LOG -->
+        <div class="card">
+          <div class="card-header"><span>📝</span><h3>กิจกรรมล่าสุด</h3></div>
+          <div class="card-body">
+            <ul class="timeline">
+              <li>
+                <div class="t-time">วันนี้ 08:12 น.</div>
+                <div class="t-text">เพิ่มเครื่อง Defibrillator รุ่นใหม่ เข้าทะเบียน</div>
+                <div class="t-by">โดย: นายสมชาย ใจดี</div>
+              </li>
+              <li>
+                <div class="t-time">เมื่อวาน 15:40 น.</div>
+                <div class="t-text">บันทึกงานซ่อม: เครื่องฟอกไต เสร็จสิ้น</div>
+                <div class="t-by">โดย: นางสาวสุภาพ รักดี</div>
+              </li>
+              <li>
+                <div class="t-time">เมื่อวาน 10:05 น.</div>
+                <div class="t-text">สอบเทียบเครื่องชั่ง Sartorius ห้องเภสัช</div>
+                <div class="t-by">โดย: นายสมชาย ใจดี</div>
+              </li>
+              <li>
+                <div class="t-time">28 พ.ค. 68</div>
+                <div class="t-text">ยืมเครื่อง Pulse Oximeter 3 เครื่อง ให้แผนก IPD</div>
+                <div class="t-by">โดย: นางสาวมาลี สวัสดี</div>
+              </li>
+              <li>
+                <div class="t-time">27 พ.ค. 68</div>
+                <div class="t-text">แจ้งซ่อม Autoclave CSR — แรงดันไม่ถึง</div>
+                <div class="t-by">โดย: นางรัตนา ดีงาม</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: EQUIPMENT ===== -->
+    <div class="page" id="page-equipment">
+      <div class="card">
+        <div class="card-header">
+          <span>🔬</span>
+          <h3>ทะเบียนเครื่องมือแพทย์</h3>
+          <div class="header-actions">
+            <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 Export</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('addEquipModal')">➕ เพิ่มเครื่องมือ</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding-bottom:0">
+          <div class="filter-bar" style="margin-bottom:16px;">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="ค้นหาชื่อเครื่องมือ รหัส หรือแผนก..." oninput="filterTable(this.value)" id="equipSearch">
+            </div>
+            <select onchange="filterByDept(this.value)">
+              <option value="">ทุกแผนก</option>
+              <option>ER (ห้องฉุกเฉิน)</option>
+              <option>IPD (ผู้ป่วยใน)</option>
+              <option>LR (ห้องคลอด)</option>
+              <option>OPD (ผู้ป่วยนอก)</option>
+              <option>NCD</option>
+              <option>PCU</option>
+              <option>LAB (ห้องปฏิบัติการ)</option>
+              <option>ห้องยา (เภสัชกรรม)</option>
+              <option>ทันตกรรม</option>
+              <option>งานคร. (งานควบคุมโรค)</option>
+              <option>กายภาพบำบัด</option>
+              <option>แผนไทย</option>
+              <option>IT</option>
+              <option>ส่วนกลาง</option>
+            </select>
+            <select onchange="filterByStatus(this.value)">
+              <option value="">ทุกสถานะ</option>
+              <option>พร้อมใช้งาน</option>
+              <option>กำลังซ่อม</option>
+              <option>ส่งซ่อมภายนอก</option>
+              <option>เกษียณ</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="equipTable">
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ชื่อเครื่องมือ / ยี่ห้อ รุ่น</th>
+                <th>แผนก</th>
+                <th>ราคา (บาท)</th>
+                <th>วันรับเครื่อง</th>
+                <th>สถานะ</th>
+                <th>อายุการใช้งาน</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="equipBody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:13px;color:var(--text3);" id="tableCount">แสดง 10 จาก 248 รายการ</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm">← ก่อนหน้า</button>
+            <button class="btn btn-primary btn-sm" style="background:var(--primary);">1</button>
+            <button class="btn btn-outline btn-sm">2</button>
+            <button class="btn btn-outline btn-sm">3</button>
+            <button class="btn btn-outline btn-sm">ถัดไป →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: MAINTENANCE ===== -->
+    <div class="page" id="page-maintenance">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'repair-pending')">🆘 รอดำเนินการ <span style="background:var(--danger);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;">3</span></div>
+        <div class="tab" onclick="switchTab(this,'repair-inprogress')">🔄 กำลังดำเนินการ</div>
+        <div class="tab" onclick="switchTab(this,'repair-done')">✅ เสร็จสิ้น</div>
+      </div>
+
+      <div class="tab-content active" id="repair-pending">
+        <div class="card">
+          <div class="card-header">
+            <span>🆘</span><h3>งานซ่อมที่รอดำเนินการ</h3>
+            <div class="header-actions">
+              <button class="btn btn-primary btn-sm" onclick="openRepairModal()">➕ แจ้งซ่อม</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>เลขที่ใบแจ้ง</th><th>เครื่องมือ</th><th>อาการ</th><th>แผนก</th><th>ผู้แจ้ง</th><th>วันแจ้ง</th><th>ความเร่งด่วน</th><th>จัดการ</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--primary);">REP-2568-045</strong></td>
+                  <td>เตียง ICU เตียง 3</td>
+                  <td>ปรับระดับไม่ได้</td>
+                  <td>ICU</td>
+                  <td>พยาบาลอารี</td>
+                  <td>29/05/68</td>
+                  <td><span class="badge badge-danger">🔴 ด่วนมาก</span></td>
+                  <td><div style="display:flex;gap:4px;"><button class="icon-btn edit" title="รับงาน">✍️</button><button class="icon-btn" title="ดูรายละเอียด">👁️</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">REP-2568-044</strong></td>
+                  <td>Autoclave CSR-02</td>
+                  <td>แรงดันไม่ถึง 134°C</td>
+                  <td>งานจ่ายกลาง</td>
+                  <td>นางรัตนา</td>
+                  <td>27/05/68</td>
+                  <td><span class="badge badge-danger">🔴 ด่วนมาก</span></td>
+                  <td><div style="display:flex;gap:4px;"><button class="icon-btn edit" title="รับงาน">✍️</button><button class="icon-btn" title="ดูรายละเอียด">👁️</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">REP-2568-043</strong></td>
+                  <td>Suction Machine OP-1</td>
+                  <td>เสียงดังผิดปกติ</td>
+                  <td>ห้องผ่าตัด</td>
+                  <td>น.ส.สมหมาย</td>
+                  <td>26/05/68</td>
+                  <td><span class="badge badge-warning">🟡 ปานกลาง</span></td>
+                  <td><div style="display:flex;gap:4px;"><button class="icon-btn edit" title="รับงาน">✍️</button><button class="icon-btn" title="ดูรายละเอียด">👁️</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="repair-inprogress">
+        <div class="card">
+          <div class="card-header"><span>🔄</span><h3>งานซ่อมที่กำลังดำเนินการ</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เลขที่</th><th>เครื่องมือ</th><th>ช่างผู้รับผิดชอบ</th><th>รายละเอียด</th><th>วันรับงาน</th><th>กำหนดเสร็จ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--primary);">REP-2568-041</strong></td>
+                  <td>EKG 12-ลีด</td>
+                  <td>สมชาย ใจดี</td>
+                  <td>เปลี่ยนสายนำสัญญาณ</td>
+                  <td>25/05/68</td>
+                  <td>31/05/68</td>
+                  <td><span class="badge badge-warning">🔄 รอวัสดุ</span></td>
+                  <td><button class="icon-btn" title="อัปเดตสถานะ">✍️</button></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">REP-2568-038</strong></td>
+                  <td>Infusion Pump B.Braun</td>
+                  <td>สมชาย ใจดี</td>
+                  <td>เซ็นเซอร์แรงดันผิดพลาด</td>
+                  <td>22/05/68</td>
+                  <td>05/06/68</td>
+                  <td><span class="badge badge-info">🔍 ส่งซ่อมนอก</span></td>
+                  <td><button class="icon-btn" title="อัปเดตสถานะ">✍️</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="repair-done">
+        <div class="card">
+          <div class="card-header"><span>✅</span><h3>งานซ่อมที่เสร็จสิ้น (เดือนนี้)</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เลขที่</th><th>เครื่องมือ</th><th>รายละเอียด</th><th>Downtime (วัน)</th><th>ค่าซ่อม</th><th>วันเสร็จ</th><th>สถานะ</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--primary);">REP-2568-040</strong></td>
+                  <td>เครื่องฟอกไต B.Braun</td>
+                  <td>PM ประจำปี เปลี่ยนฟิลเตอร์</td>
+                  <td style="text-align:center;"><span style="background:#EBF5FF;color:#165A94;padding:2px 10px;border-radius:10px;font-weight:700;">3</span></td>
+                  <td>12,500 บาท</td>
+                  <td>28/05/68</td>
+                  <td><span class="badge badge-success">✅ เสร็จสิ้น</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">REP-2568-037</strong></td>
+                  <td>Ventilator Hamilton C1</td>
+                  <td>เปลี่ยน battery backup</td>
+                  <td style="text-align:center;"><span style="background:#EBF5FF;color:#165A94;padding:2px 10px;border-radius:10px;font-weight:700;">1</span></td>
+                  <td>8,200 บาท</td>
+                  <td>24/05/68</td>
+                  <td><span class="badge badge-success">✅ เสร็จสิ้น</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: PM (การบำรุงรักษา) ===== -->
+    <div class="page" id="page-pm">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'pm-plan')">📅 แผน PM ประจำปี</div>
+        <div class="tab" onclick="switchTab(this,'pm-history')">📋 ประวัติ PM</div>
+      </div>
+
+      <div class="tab-content active" id="pm-plan">
+        <div class="card">
+          <div class="card-header">
+            <span>📅</span><h3>แผนการบำรุงรักษาประจำปี 2568</h3>
+            <div class="header-actions">
+              <button class="btn btn-primary btn-sm" onclick="openPMModal()">➕ เพิ่มแผน PM</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info">📋 แผน PM ประจำปีมีทั้งหมด 186 รายการ — ดำเนินการแล้ว 142 รายการ (76.3%)</div>
+            <div style="margin:12px 0 20px;">
+              <div class="progress-bar" style="height:12px;border-radius:6px;">
+                <div class="progress-fill" style="width:76%;background:linear-gradient(90deg,var(--primary),var(--accent));"></div>
+              </div>
+              <div style="font-size:12px;color:var(--text3);margin-top:6px;">76% เสร็จสิ้น — เหลือ 44 รายการ</div>
+            </div>
+          </div>
+          <div class="card-body" style="padding-top:0;">
+            <div class="filter-bar" style="margin-bottom:16px;">
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="ค้นหาเครื่องมือ หรือแผนก...">
+              </div>
+              <select><option>ทุกสถานะ</option><option>✅ เสร็จแล้ว</option><option>⏳ รอดำเนินการ</option><option>📅 กำหนดการ</option></select>
+              <select><option>ทุกแผนก</option><option>ER (ห้องฉุกเฉิน)</option><option>IPD (ผู้ป่วยใน)</option><option>LAB (ห้องปฏิบัติการ)</option><option>OPD (ผู้ป่วยนอก)</option><option>ส่วนกลาง</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>รหัสเครื่อง</th><th>ชื่อเครื่อง</th><th>แผนก</th><th>กำหนด PM</th><th>ความถี่</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--primary);">EQ-0005</strong></td>
+                  <td>Autoclave 134°C (CSR-01)</td><td>ส่วนกลาง</td><td>ม.ค. 68</td><td>รายปี</td><td>สมชาย ใจดี</td>
+                  <td><span class="badge badge-success">✅ เสร็จ</span></td>
+                  <td><button class="icon-btn" title="บันทึกผล">✍️</button></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">EQ-0001</strong></td>
+                  <td>Ventilator Hamilton G5</td><td>IPD (ผู้ป่วยใน)</td><td>มี.ค. 68</td><td>6 เดือน</td><td>บ.เมดทรอนิค</td>
+                  <td><span class="badge badge-success">✅ เสร็จ</span></td>
+                  <td><button class="icon-btn" title="บันทึกผล">✍️</button></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">EQ-0009</strong></td>
+                  <td>X-Ray Machine DR Carestream</td><td>OPD (ผู้ป่วยนอก)</td><td>มิ.ย. 68</td><td>รายปี</td><td>บ.แคร์สตรีม</td>
+                  <td><span class="badge badge-warning">⏳ รอดำเนินการ</span></td>
+                  <td><button class="icon-btn" title="บันทึกผล">✍️</button></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">EQ-0007</strong></td>
+                  <td>CBC Analyzer Sysmex XN-550</td><td>LAB (ห้องปฏิบัติการ)</td><td>ก.ย. 68</td><td>รายปี</td><td>บ.ซีเมนส์เฮลธ์</td>
+                  <td><span class="badge badge-gray">📅 กำหนดการ</span></td>
+                  <td><button class="icon-btn" title="บันทึกผล">✍️</button></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--primary);">EQ-0008</strong></td>
+                  <td>Bilirubin Meter APEL BR-502</td><td>LAB (ห้องปฏิบัติการ)</td><td>ต.ค. 68</td><td>รายปี</td><td>บ.ไบโอเชน</td>
+                  <td><span class="badge badge-gray">📅 กำหนดการ</span></td>
+                  <td><button class="icon-btn" title="บันทึกผล">✍️</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="pm-history">
+        <div class="card">
+          <div class="card-header">
+            <span>📋</span><h3>ประวัติการบำรุงรักษา</h3>
+            <div class="header-actions">
+              <button class="btn btn-primary btn-sm" onclick="openPMModal()">➕ บันทึก PM</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>วันที่</th><th>รหัส/ชื่อเครื่อง</th><th>แผนก</th><th>รายละเอียด PM</th><th>ดำเนินการโดย</th><th>ค่าใช้จ่าย</th><th>ผล</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>15/03/2568</td>
+                  <td><strong>EQ-0001</strong><br><span style="font-size:11px;color:var(--text3);">Ventilator Hamilton G5</span></td>
+                  <td>IPD (ผู้ป่วยใน)</td>
+                  <td>PM ประจำปี ครั้งที่ 3 เปลี่ยน battery backup</td>
+                  <td>บ.เมดทรอนิค</td>
+                  <td>15,000 บาท</td>
+                  <td><span class="badge badge-success">✅ ผ่าน</span></td>
+                </tr>
+                <tr>
+                  <td>01/09/2567</td>
+                  <td><strong>EQ-0007</strong><br><span style="font-size:11px;color:var(--text3);">CBC Analyzer Sysmex XN-550</span></td>
+                  <td>LAB (ห้องปฏิบัติการ)</td>
+                  <td>PM ประจำปี เปลี่ยน reagent lines และ tubing</td>
+                  <td>บ.ซีเมนส์เฮลธ์</td>
+                  <td>8,500 บาท</td>
+                  <td><span class="badge badge-success">✅ ผ่าน</span></td>
+                </tr>
+                <tr>
+                  <td>12/11/2566</td>
+                  <td><strong>EQ-0005</strong><br><span style="font-size:11px;color:var(--text3);">Autoclave 134°C (CSR-01)</span></td>
+                  <td>ส่วนกลาง</td>
+                  <td>PM ประจำปี เปลี่ยน O-Ring และทดสอบแรงดัน</td>
+                  <td>สมชาย ใจดี</td>
+                  <td>3,200 บาท</td>
+                  <td><span class="badge badge-success">✅ ผ่าน</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: CALIBRATION ===== -->
+    <div class="page" id="page-calibration">
+      <div class="card">
+        <div class="card-header">
+          <span>⚖️</span><h3>ทะเบียนสอบเทียบ/ตรวจสอบเครื่องมือแพทย์</h3>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="openCalibForm()">➕ บันทึกการสอบเทียบ</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding-bottom:0;">
+          <div class="filter-bar" style="margin-bottom:16px;">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="ค้นหาชื่อเครื่อง รหัส หรือแผนก..." oninput="filterCalib(this.value)">
+            </div>
+            <select onchange="filterCalibDept(this.value)"><option value="">ทุกแผนก</option><option>ER (ห้องฉุกเฉิน)</option><option>IPD (ผู้ป่วยใน)</option><option>LR (ห้องคลอด)</option><option>OPD (ผู้ป่วยนอก)</option><option>NCD</option><option>PCU</option><option>LAB (ห้องปฏิบัติการ)</option><option>ห้องยา (เภสัชกรรม)</option><option>ทันตกรรม</option><option>งานคร.</option><option>กายภาพบำบัด</option><option>แผนไทย</option><option>IT</option><option>ส่วนกลาง</option></select>
+            <select onchange="filterCalibStatus(this.value)"><option value="">ทุกสถานะ</option><option value="pass">✅ ผ่าน</option><option value="warn">⚠️ ใกล้ครบ</option><option value="over">❌ เกิน/ครบกำหนด</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ชื่อเครื่อง</th>
+                <th>แผนก</th>
+                <th>วันสอบเทียบล่าสุด</th>
+                <th>สอบเทียบโดย</th>
+                <th>วันครบกำหนดถัดไป</th>
+                <th>ผล</th>
+                <th>เอกสาร</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="calibBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:12px 20px;border-top:1px solid var(--border);">
+          <span style="font-size:13px;color:var(--text3);" id="calibCount">รวม 0 รายการ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: BORROW ===== -->
+    <div class="page" id="page-borrow">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'borrow-active')">📤 กำลังยืม</div>
+        <div class="tab" onclick="switchTab(this,'borrow-history')">📋 ประวัติการยืม</div>
+      </div>
+
+      <div class="tab-content active" id="borrow-active">
+        <div class="card">
+          <div class="card-header">
+            <span>📤</span><h3>รายการยืมเครื่องมือ (ที่ยังไม่คืน)</h3>
+            <div class="header-actions">
+              <button class="btn btn-primary btn-sm" onclick="openModal('addBorrowModal')">➕ บันทึกการยืม</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เลขที่</th><th>เครื่องมือ</th><th>แผนกที่ยืม</th><th>ผู้ยืม</th><th>วันยืม</th><th>กำหนดคืน</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>BRW-068-015</td>
+                  <td>Pulse Oximeter × 3</td>
+                  <td>IPD อายุรกรรม</td>
+                  <td>พยาบาลมาลี</td>
+                  <td>28/05/68</td>
+                  <td>04/06/68</td>
+                  <td><span class="badge badge-info">📤 ออกไปแล้ว</span></td>
+                  <td><button class="btn btn-success btn-sm" onclick="alert('บันทึกการคืนเครื่องมือ')">✅ รับคืน</button></td>
+                </tr>
+                <tr>
+                  <td>BRW-068-014</td>
+                  <td>Portable Suction × 1</td>
+                  <td>ห้องฉุกเฉิน ER</td>
+                  <td>แพทย์ประจำ</td>
+                  <td>27/05/68</td>
+                  <td>30/05/68</td>
+                  <td><span class="badge badge-danger">⚠️ เกินกำหนด</span></td>
+                  <td><button class="btn btn-success btn-sm" onclick="alert('บันทึกการคืนเครื่องมือ')">✅ รับคืน</button></td>
+                </tr>
+                <tr>
+                  <td>BRW-068-013</td>
+                  <td>เครื่อง EKG พกพา</td>
+                  <td>งาน PCT ชุมชน</td>
+                  <td>นางสาวอรทัย</td>
+                  <td>25/05/68</td>
+                  <td>01/06/68</td>
+                  <td><span class="badge badge-info">📤 ออกไปแล้ว</span></td>
+                  <td><button class="btn btn-success btn-sm" onclick="alert('บันทึกการคืนเครื่องมือ')">✅ รับคืน</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="borrow-history">
+        <div class="card">
+          <div class="card-header"><span>📋</span><h3>ประวัติการยืม-คืน</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เลขที่</th><th>เครื่องมือ</th><th>แผนก</th><th>วันยืม</th><th>วันคืน</th><th>สภาพ</th></tr></thead>
+              <tbody>
+                <tr><td>BRW-068-012</td><td>BP Monitor Auto × 2</td><td>PCT ชุมชน</td><td>18/05/68</td><td>25/05/68</td><td><span class="badge badge-success">✅ สมบูรณ์</span></td></tr>
+                <tr><td>BRW-068-011</td><td>Glucometer Kit</td><td>OPD</td><td>15/05/68</td><td>20/05/68</td><td><span class="badge badge-success">✅ สมบูรณ์</span></td></tr>
+                <tr><td>BRW-068-010</td><td>Stethoscope Littmann</td><td>IPD</td><td>10/05/68</td><td>17/05/68</td><td><span class="badge badge-warning">⚠️ ชำรุดบางส่วน</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: INVENTORY ===== -->
+    <div class="page" id="page-inventory">
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-card">
+          <div class="stat-icon blue">📦</div>
+          <div><div class="stat-value">1,284</div><div class="stat-label">รายการวัสดุสิ้นเปลือง</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">⚠️</div>
+          <div><div class="stat-value">24</div><div class="stat-label">รายการใกล้หมด (≤10%)</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">🔴</div>
+          <div><div class="stat-value">6</div><div class="stat-label">รายการหมดคลัง</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span>📦</span><h3>วัสดุสิ้นเปลืองสำหรับซ่อมบำรุง</h3>
+          <div class="header-actions"><button class="btn btn-primary btn-sm">➕ รับวัสดุเข้า</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>รหัส</th><th>ชื่อวัสดุ</th><th>หน่วย</th><th>คงเหลือ</th><th>จุดสั่งซื้อ</th><th>ราคาต่อหน่วย</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              <tr><td>MAT-001</td><td>สายนำสัญญาณ EKG (10 ลีด)</td><td>ชุด</td><td style="font-weight:700;color:var(--danger);">2</td><td>5</td><td>1,200 บาท</td><td><span class="badge badge-danger">🔴 วิกฤต</span></td></tr>
+              <tr><td>MAT-002</td><td>ฟิลเตอร์เครื่องฟอกไต</td><td>ชิ้น</td><td style="font-weight:700;color:var(--warning);">8</td><td>10</td><td>850 บาท</td><td><span class="badge badge-warning">⚠️ ใกล้หมด</span></td></tr>
+              <tr><td>MAT-003</td><td>O-Ring Autoclave</td><td>ชิ้น</td><td>45</td><td>20</td><td>80 บาท</td><td><span class="badge badge-success">✅ เพียงพอ</span></td></tr>
+              <tr><td>MAT-004</td><td>Battery 9V (แพ็ค 10)</td><td>แพ็ค</td><td>12</td><td>5</td><td>120 บาท</td><td><span class="badge badge-success">✅ เพียงพอ</span></td></tr>
+              <tr><td>MAT-005</td><td>น้ำกลั่น 5L</td><td>แกลลอน</td><td style="font-weight:700;color:var(--danger);">0</td><td>5</td><td>65 บาท</td><td><span class="badge badge-danger">🔴 หมด</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: PURCHASE ===== -->
+    <div class="page" id="page-purchase">
+      <div class="card">
+        <div class="card-header"><span>🛒</span><h3>รายการจัดซื้อ-จัดจ้าง</h3>
+          <div class="header-actions"><button class="btn btn-primary btn-sm">➕ สร้างใบขอซื้อ</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>เลขที่ PO</th><th>รายการ</th><th>จำนวน</th><th>งบประมาณ</th><th>ผู้จัดจำหน่าย</th><th>วันที่สั่ง</th><th>กำหนดส่ง</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>PO-2568-018</strong></td>
+                <td>Defibrillator รุ่น AED Plus</td>
+                <td>2 เครื่อง</td>
+                <td>360,000 บาท</td>
+                <td>บ.เมดทรอนิค</td>
+                <td>20/05/68</td>
+                <td>15/06/68</td>
+                <td><span class="badge badge-info">📦 รอส่งของ</span></td>
+              </tr>
+              <tr>
+                <td><strong>PO-2568-015</strong></td>
+                <td>Pulse Oximeter พกพา</td>
+                <td>10 เครื่อง</td>
+                <td>45,000 บาท</td>
+                <td>บ.ไทยเมดิคอล</td>
+                <td>10/05/68</td>
+                <td>25/05/68</td>
+                <td><span class="badge badge-warning">⏳ ล่าช้า</span></td>
+              </tr>
+              <tr>
+                <td><strong>PO-2568-012</strong></td>
+                <td>สายนำสัญญาณ EKG</td>
+                <td>20 ชุด</td>
+                <td>24,000 บาท</td>
+                <td>บ.เฮลท์ไลน์</td>
+                <td>01/05/68</td>
+                <td>15/05/68</td>
+                <td><span class="badge badge-success">✅ ได้รับแล้ว</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: REPORTS ===== -->
+    <div class="page" id="page-reports">
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card" style="cursor:pointer;" onclick="alert('เปิดรายงานค่าใช้จ่าย')">
+          <div class="card-body" style="text-align:center;padding:24px 16px;">
+            <div style="font-size:36px;margin-bottom:10px;">💰</div>
+            <div style="font-weight:700;font-size:15px;">รายงานค่าใช้จ่าย</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px;">ซ่อมบำรุง / จัดซื้อ</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="alert('เปิดรายงานอายุการใช้งาน')">
+          <div class="card-body" style="text-align:center;padding:24px 16px;">
+            <div style="font-size:36px;margin-bottom:10px;">📊</div>
+            <div style="font-weight:700;font-size:15px;">รายงานอายุเครื่องมือ</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px;">วิเคราะห์ตามอายุ</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="alert('เปิดรายงาน PM')">
+          <div class="card-body" style="text-align:center;padding:24px 16px;">
+            <div style="font-size:36px;margin-bottom:10px;">📋</div>
+            <div style="font-weight:700;font-size:15px;">รายงาน PM ประจำปี</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px;">แผน vs ผลดำเนินการ</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span>📈</span><h3>สรุปค่าใช้จ่ายซ่อมบำรุง ประจำปี 2568</h3></div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div>
+              <div class="alert alert-info">💰 ค่าซ่อมบำรุงรวม 5 เดือน (ม.ค.-พ.ค. 68): <strong>387,500 บาท</strong></div>
+              <table style="font-size:13px;">
+                <thead><tr><th>เดือน</th><th>ค่าซ่อม</th><th>จำนวนงาน</th></tr></thead>
+                <tbody>
+                  <tr><td>มกราคม 68</td><td>62,400 บาท</td><td>12 งาน</td></tr>
+                  <tr><td>กุมภาพันธ์ 68</td><td>78,200 บาท</td><td>15 งาน</td></tr>
+                  <tr><td>มีนาคม 68</td><td>95,300 บาท</td><td>18 งาน</td></tr>
+                  <tr><td>เมษายน 68</td><td>71,100 บาท</td><td>14 งาน</td></tr>
+                  <tr><td>พฤษภาคม 68</td><td>80,500 บาท</td><td>16 งาน</td></tr>
+                  <tr style="background:#F0F4F8;font-weight:700;"><td>รวม</td><td>387,500 บาท</td><td>75 งาน</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div style="font-weight:600;margin-bottom:12px;font-size:14px;">ค่าซ่อมแยกตามแผนก</div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>ICU / ห้องผ่าตัด</span><span style="font-weight:700;">142,800 บาท</span></div><div class="progress-bar"><div class="progress-fill" style="width:37%;background:var(--primary);"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>รังสีวิทยา</span><span style="font-weight:700;">98,500 บาท</span></div><div class="progress-bar"><div class="progress-fill" style="width:25%;background:var(--accent);"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>ห้องปฏิบัติการ</span><span style="font-weight:700;">76,200 บาท</span></div><div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--success);"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>OPD / อื่นๆ</span><span style="font-weight:700;">70,000 บาท</span></div><div class="progress-bar"><div class="progress-fill" style="width:18%;background:var(--warning);"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: SETTINGS ===== -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span>🏥</span><h3>ข้อมูลโรงพยาบาล</h3></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group full"><label>ชื่อโรงพยาบาล</label><input value="โรงพยาบาลยางชุมน้อย"></div>
+              <div class="form-group"><label>รหัสสถานพยาบาล</label><input value="10660"></div>
+              <div class="form-group"><label>จังหวัด</label><input value="ศรีสะเกษ"></div>
+              <div class="form-group full"><label>ที่อยู่</label><input value="ต.ยางชุมน้อย อ.ยางชุมน้อย จ.ศรีสะเกษ 33190"></div>
+            </div>
+            <div style="margin-top:16px;"><button class="btn btn-primary">💾 บันทึก</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span>👥</span><h3>จัดการผู้ใช้งาน</h3></div>
+          <div class="card-body">
+            <table style="font-size:13px;">
+              <thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>สิทธิ์</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>สมชาย ใจดี</td><td>ช่างเทคนิค</td><td><span class="badge badge-info">Admin</span></td><td><button class="icon-btn edit">✏️</button></td></tr>
+                <tr><td>น.ส.สุภาพ รักดี</td><td>พยาบาลวิชาชีพ</td><td><span class="badge badge-success">User</span></td><td><button class="icon-btn edit">✏️</button></td></tr>
+                <tr><td>นางรัตนา ดีงาม</td><td>พยาบาลวิชาชีพ</td><td><span class="badge badge-success">User</span></td><td><button class="icon-btn edit">✏️</button></td></tr>
+              </tbody>
+            </table>
+            <button class="btn btn-outline btn-sm" style="margin-top:12px;">➕ เพิ่มผู้ใช้</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- การจัดการข้อมูล -->
+      <div class="card" style="margin-top:20px;border:1.5px solid #FDECEA;">
+        <div class="card-header" style="background:#FFF8F8;">
+          <span>🗑️</span>
+          <h3 style="color:var(--danger);">จัดการข้อมูลในระบบ</h3>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-warning" style="margin-bottom:16px;">
+            ⚠️ การล้างข้อมูลจะลบข้อมูลออกจากโปรแกรมนี้ถาวร (ไม่กระทบข้อมูลใน Google Sheets)
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+
+            <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;">
+              <div style="font-size:28px;margin-bottom:8px;">🔬</div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">ทะเบียนเครื่องมือ</div>
+              <div style="font-size:12px;color:var(--text3);margin-bottom:12px;" id="equipCount">กำลังนับ...</div>
+              <button class="btn btn-danger btn-sm" onclick="confirmClearData('equipment')">🗑️ ล้างข้อมูล</button>
+            </div>
+
+            <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;">
+              <div style="font-size:28px;margin-bottom:8px;">⚖️</div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">ทะเบียนสอบเทียบ</div>
+              <div style="font-size:12px;color:var(--text3);margin-bottom:12px;" id="calibCount2">กำลังนับ...</div>
+              <button class="btn btn-danger btn-sm" onclick="confirmClearData('calib')">🗑️ ล้างข้อมูล</button>
+            </div>
+
+            <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;">
+              <div style="font-size:28px;margin-bottom:8px;">📋</div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">ประวัติซ่อม/PM/ยืม</div>
+              <div style="font-size:12px;color:var(--text3);margin-bottom:12px;" id="histCount">กำลังนับ...</div>
+              <button class="btn btn-danger btn-sm" onclick="confirmClearData('history')">🗑️ ล้างข้อมูล</button>
+            </div>
+
+          </div>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);text-align:center;">
+            <button class="btn btn-danger" onclick="confirmClearData('all')" style="font-size:14px;padding:10px 28px;">
+              ⚠️ ล้างข้อมูลทั้งหมด เพื่อเริ่มใช้งานจริง
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .content -->
+</div><!-- end .main -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Equipment Modal -->
+<div class="modal-overlay" id="addEquipModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>➕</span>
+      <h3>เพิ่มเครื่องมือแพทย์ใหม่</h3>
+      <button class="close-btn" onclick="closeModal('addEquipModal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- ส่วนที่ 1: ข้อมูลพื้นฐาน -->
+      <div style="font-size:11px;font-weight:700;color:var(--primary);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--primary);display:flex;align-items:center;gap:6px;">
+        🔬 ข้อมูลพื้นฐานเครื่องมือ
+      </div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group"><label>รหัสเครื่องมือ *</label><input placeholder="EQ-XXXX" id="newCode"></div>
+        <div class="form-group"><label>แผนก *</label>
+          <select id="newDept">
+            <option>-- เลือกแผนก --</option>
+            <option>ER (ห้องฉุกเฉิน)</option>
+            <option>IPD (ผู้ป่วยใน)</option>
+            <option>LR (ห้องคลอด)</option>
+            <option>OPD (ผู้ป่วยนอก)</option>
+            <option>NCD</option>
+            <option>PCU</option>
+            <option>LAB (ห้องปฏิบัติการ)</option>
+            <option>ห้องยา (เภสัชกรรม)</option>
+            <option>ทันตกรรม</option>
+            <option>งานคร. (งานควบคุมโรค)</option>
+            <option>กายภาพบำบัด</option>
+            <option>แผนไทย</option>
+            <option>IT</option>
+            <option>ส่วนกลาง</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>ชื่อเครื่องมือ *</label><input placeholder="ชื่อเครื่องมือแพทย์" id="newName"></div>
+        <div class="form-group"><label>ยี่ห้อ (Brand)</label><input placeholder="เช่น Philips, GE, Mindray" id="newBrand"></div>
+        <div class="form-group"><label>รุ่น (Model)</label><input placeholder="Model name" id="newModel"></div>
+        <div class="form-group"><label>Serial Number</label><input placeholder="S/N" id="newSerial"></div>
+        <div class="form-group"><label>ผู้ผลิต (Manufacturer)</label><input placeholder="ชื่อบริษัทผู้ผลิต" id="newManufacturer"></div>
+        <div class="form-group"><label>ประเทศผู้ผลิต</label><input placeholder="เช่น USA, Germany, Japan" id="newCountry"></div>
+      </div>
+
+      <!-- ส่วนที่ 2: ข้อมูลจัดซื้อ -->
+      <div style="font-size:11px;font-weight:700;color:var(--success);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--success);display:flex;align-items:center;gap:6px;">
+        🛒 ข้อมูลการจัดซื้อและผู้จำหน่าย
+      </div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group"><label>ผู้จำหน่าย (Supplier)</label><input placeholder="ชื่อบริษัทผู้จำหน่าย" id="newSupplier"></div>
+        <div class="form-group"><label>เบอร์โทรช่าง/ผู้จำหน่าย</label><input placeholder="เช่น 081-234-5678" id="newTechPhone" type="tel"></div>
+        <div class="form-group"><label>ราคา (บาท)</label><input type="number" placeholder="0" id="newPrice"></div>
+        <div class="form-group"><label>แหล่งที่มางบประมาณ</label>
+          <select id="newSource"><option>งบประมาณแผ่นดิน</option><option>งบ UC</option><option>เงินบริจาค</option><option>กองทุนพัฒนาบุคลากร</option><option>อื่นๆ</option></select>
+        </div>
+        <div class="form-group"><label>วันที่รับเครื่อง</label><input type="date" id="newReceiveDate" onchange="updateNewLifespanDisplay(this.value)"></div>
+        <div class="form-group"><label>ปีที่ซื้อ (พ.ศ.)</label><input type="number" placeholder="2568" id="newYear"></div>
+      </div>
+
+      <!-- ส่วนที่ 3: ประกัน & อายุการใช้งาน -->
+      <div style="font-size:11px;font-weight:700;color:var(--warning);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--warning);display:flex;align-items:center;gap:6px;">
+        🛡️ ประกันและอายุการใช้งาน
+      </div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group"><label>วันหมดประกัน</label><input type="date" id="newWarrantyEnd"></div>
+        <div class="form-group">
+          <label>อายุการใช้งาน</label>
+          <div id="newLifespanDisplay" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#F4F8FC;font-size:13px;color:var(--text3);font-style:italic;">
+            — กรอกวันที่รับเครื่องก่อน —
+          </div>
+        </div>
+        <div class="form-group"><label>วันเปลี่ยนแบตล่าสุด</label><input type="date" id="newBatteryDate"></div>
+        <div class="form-group"><label>ความถี่ PM</label>
+          <select id="newPMFreq"><option>รายปี</option><option>6 เดือน</option><option>3 เดือน</option><option>รายเดือน</option></select>
+        </div>
+      </div>
+
+      <!-- ส่วนที่ 4: สถานะและหมายเหตุ -->
+      <div style="font-size:11px;font-weight:700;color:var(--info);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--info);display:flex;align-items:center;gap:6px;">
+        📋 สถานะและหมายเหตุ
+      </div>
+      <div class="form-grid">
+        <div class="form-group full"><label>สถานะปัจจุบัน *</label>
+          <select id="newStatus">
+            <option value="พร้อมใช้งาน">✅ พร้อมใช้งาน</option>
+            <option value="กำลังซ่อม">🔄 กำลังซ่อมบำรุง</option>
+            <option value="ส่งซ่อมภายนอก">📦 ส่งซ่อมภายนอก</option>
+            <option value="รอจัดหา">⏳ รอจัดหาอะไหล่</option>
+            <option value="ชำรุด">❌ ชำรุด/ใช้ไม่ได้</option>
+            <option value="เกษียณ">🗄️ เกษียณอายุ</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>หมายเหตุ</label><textarea placeholder="รายละเอียดเพิ่มเติม เช่น สถานที่ติดตั้ง, ข้อสังเกต..." id="newNote"></textarea></div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addEquipModal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="addEquipment()">💾 บันทึกเครื่องมือ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIEW DETAIL MODAL ===== -->
+<div class="modal-overlay" id="viewEquipModal">
+  <div class="modal" style="max-width:800px;">
+    <div class="modal-header" id="viewEquipHeader" style="background:linear-gradient(135deg,#005B8E,#0077B6);border-radius:12px 12px 0 0;padding:16px 20px;">
+      <span style="font-size:22px;">🔬</span>
+      <div style="flex:1;min-width:0;">
+        <div id="viewEquipTitle" style="color:#fff;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+        <div id="viewEquipSub" style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px;"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal('viewEquipModal')" style="background:rgba(255,255,255,0.15);color:#fff;flex-shrink:0;">✕</button>
+    </div>
+
+    <div class="modal-body" style="padding:0;">
+      <!-- Status banner -->
+      <div id="viewEquipStatusBar" style="padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);background:#F8FBFF;"></div>
+
+      <!-- TABS -->
+      <div style="display:flex;border-bottom:2px solid var(--border);background:#fff;padding:0 20px;overflow-x:auto;" id="viewEquipTabs">
+        <div class="veq-tab active" onclick="switchVeqTab(this,'veq-info')" style="padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--primary);border-bottom:2px solid var(--primary);margin-bottom:-2px;white-space:nowrap;">📋 ข้อมูลทั่วไป</div>
+        <div class="veq-tab" onclick="switchVeqTab(this,'veq-repair')" style="padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;">🔧 ประวัติซ่อม</div>
+        <div class="veq-tab" onclick="switchVeqTab(this,'veq-pm')" style="padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;">🛠️ ประวัติบำรุงรักษา</div>
+        <div class="veq-tab" onclick="switchVeqTab(this,'veq-calib')" style="padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;">⚖️ ประวัติ Calibrate</div>
+        <div class="veq-tab" onclick="switchVeqTab(this,'veq-borrow')" style="padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;">📤 ประวัติยืม-คืน</div>
+      </div>
+
+      <!-- TAB: ข้อมูลทั่วไป -->
+      <div id="veq-info" class="veq-content" style="display:block;padding:0;">
+        <div id="viewEquipBody" style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:0;"></div>
+      </div>
+
+      <!-- TAB: ประวัติซ่อม -->
+      <div id="veq-repair" class="veq-content" style="display:none;padding:16px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:13px;color:var(--text3);" id="repairHistCount"></div>
+          <button class="btn btn-danger btn-sm" onclick="addRepairHistFromView()">➕ แจ้งซ่อมใหม่</button>
+        </div>
+        <div id="repairHistBody"></div>
+      </div>
+
+      <!-- TAB: ประวัติบำรุงรักษา PM -->
+      <div id="veq-pm" class="veq-content" style="display:none;padding:16px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:13px;color:var(--text3);" id="pmHistCount"></div>
+          <button class="btn btn-primary btn-sm" onclick="addPMHistFromView()">➕ บันทึก PM</button>
+        </div>
+        <div id="pmHistBody"></div>
+      </div>
+
+      <!-- TAB: ประวัติ Calibrate -->
+      <div id="veq-calib" class="veq-content" style="display:none;padding:16px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:13px;color:var(--text3);" id="calibHistCount"></div>
+          <button class="btn btn-primary btn-sm" onclick="addCalibHistFromView()">➕ บันทึก Calibrate</button>
+        </div>
+        <div id="calibHistBody"></div>
+      </div>
+
+      <!-- TAB: ประวัติยืม-คืน -->
+      <div id="veq-borrow" class="veq-content" style="display:none;padding:16px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:13px;color:var(--text3);" id="borrowHistCount"></div>
+          <button class="btn btn-info btn-sm" style="background:var(--info);color:#fff;" onclick="addBorrowHistFromView()">➕ บันทึกยืม</button>
+        </div>
+        <div id="borrowHistBody"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('viewEquipModal')">ปิด</button>
+      <button class="btn btn-info" id="viewEquipQRBtn" style="background:var(--info);color:#fff;" onclick="">🔲 QR Code</button>
+      <button class="btn btn-primary" id="viewEquipEditBtn" onclick="">✏️ แก้ไขข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD HISTORY MODAL (shared for repair/PM/calib/borrow) ===== -->
+<div class="modal-overlay" id="addHistModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header" id="addHistHeader">
+      <span id="addHistIcon">📝</span>
+      <h3 id="addHistTitle">บันทึกประวัติ</h3>
+      <button class="close-btn" onclick="closeModal('addHistModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="addHistType">
+      <input type="hidden" id="addHistEquipCode">
+      <div class="form-grid" id="addHistFormBody"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addHistModal')">ยกเลิก</button>
+      <button class="btn btn-primary" id="addHistSaveBtn" onclick="saveHistEntry()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EDIT EQUIPMENT MODAL ===== -->
+<div class="modal-overlay" id="editEquipModal">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header">
+      <span>✏️</span>
+      <h3 id="editEquipTitle">แก้ไขข้อมูลเครื่องมือ</h3>
+      <button class="close-btn" onclick="closeModal('editEquipModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editCode">
+      <div style="font-size:11px;font-weight:700;color:var(--primary);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--primary);">🔬 ข้อมูลพื้นฐานเครื่องมือ</div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group"><label>รหัสเครื่องมือ</label><input id="editCodeDisp" readonly style="background:#f6f9fc;"></div>
+        <div class="form-group"><label>แผนก *</label>
+          <select id="editDept">
+            <option>ER (ห้องฉุกเฉิน)</option><option>IPD (ผู้ป่วยใน)</option><option>LR (ห้องคลอด)</option>
+            <option>OPD (ผู้ป่วยนอก)</option><option>NCD</option><option>PCU</option>
+            <option>LAB (ห้องปฏิบัติการ)</option><option>ห้องยา (เภสัชกรรม)</option><option>ทันตกรรม</option>
+            <option>งานคร. (งานควบคุมโรค)</option><option>กายภาพบำบัด</option><option>แผนไทย</option>
+            <option>IT</option><option>ส่วนกลาง</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>ชื่อเครื่องมือ *</label><input id="editName"></div>
+        <div class="form-group"><label>ยี่ห้อ (Brand)</label><input id="editBrand"></div>
+        <div class="form-group"><label>รุ่น (Model)</label><input id="editModel"></div>
+        <div class="form-group"><label>Serial Number</label><input id="editSerial"></div>
+        <div class="form-group"><label>ผู้ผลิต</label><input id="editManufacturer"></div>
+        <div class="form-group"><label>ประเทศผู้ผลิต</label><input id="editCountry"></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--success);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--success);">🛒 ข้อมูลจัดซื้อและผู้จำหน่าย</div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group"><label>ผู้จำหน่าย</label><input id="editSupplier"></div>
+        <div class="form-group"><label>เบอร์โทรช่าง</label><input id="editTechPhone" type="tel"></div>
+        <div class="form-group"><label>ราคา (บาท)</label><input type="number" id="editPrice"></div>
+        <div class="form-group"><label>วันที่รับเครื่อง</label><input type="date" id="editReceiveDate" onchange="updateEditLifespanDisplay(this.value)"></div>
+        <div class="form-group"><label>ปีที่ซื้อ (พ.ศ.)</label><input type="number" id="editYear"></div>
+        <div class="form-group"><label>แหล่งงบประมาณ</label>
+          <select id="editSource"><option>งบประมาณแผ่นดิน</option><option>งบ UC</option><option>เงินบริจาค</option><option>กองทุนพัฒนาบุคลากร</option><option>อื่นๆ</option></select>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--warning);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--warning);">🛡️ ประกันและอายุการใช้งาน</div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group"><label>วันหมดประกัน</label><input type="date" id="editWarrantyEnd"></div>
+        <div class="form-group">
+          <label>อายุการใช้งาน (นับอัตโนมัติ)</label>
+          <div id="editLifespanDisplay" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#F4F8FC;font-size:13px;font-weight:600;color:var(--primary);">
+            —
+          </div>
+        </div>
+        <div class="form-group"><label>วันเปลี่ยนแบตล่าสุด</label><input type="date" id="editBatteryDate"></div>
+        <div class="form-group"><label>ความถี่ PM</label>
+          <select id="editPMFreq"><option>รายปี</option><option>6 เดือน</option><option>3 เดือน</option><option>รายเดือน</option></select>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--info);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--info);">📋 สถานะและหมายเหตุ</div>
+      <div class="form-grid">
+        <div class="form-group full"><label>สถานะปัจจุบัน *</label>
+          <select id="editStatus">
+            <option value="พร้อมใช้งาน">✅ พร้อมใช้งาน</option>
+            <option value="กำลังซ่อม">🔄 กำลังซ่อมบำรุง</option>
+            <option value="ส่งซ่อมภายนอก">📦 ส่งซ่อมภายนอก</option>
+            <option value="รอจัดหา">⏳ รอจัดหาอะไหล่</option>
+            <option value="ชำรุด">❌ ชำรุด/ใช้ไม่ได้</option>
+            <option value="เกษียณ">🗄️ เกษียณอายุ</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>หมายเหตุ</label><textarea id="editNote" placeholder="รายละเอียดเพิ่มเติม..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('editEquipModal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveEditEquip()">💾 บันทึกการแก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Repair Modal -->
+<div class="modal-overlay" id="addRepairModal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header" style="background:linear-gradient(135deg,#C0392B,#E74C3C);border-radius:12px 12px 0 0;">
+      <span style="font-size:20px;">🔧</span>
+      <div>
+        <div style="color:#fff;font-size:16px;font-weight:700;">แจ้งซ่อมเครื่องมือแพทย์</div>
+        <div style="color:rgba(255,255,255,0.75);font-size:12px;margin-top:2px;">การซ่อมแซมเครื่องมือ — โรงพยาบาลยางชุมน้อย</div>
+      </div>
+      <button class="close-btn" onclick="closeModal('addRepairModal')" style="background:rgba(255,255,255,0.15);color:#fff;margin-left:auto;">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div style="font-size:11px;font-weight:700;color:var(--danger);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--danger);">
+        🔬 ข้อมูลเครื่องมือที่แจ้งซ่อม
+      </div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group full">
+          <label>เครื่องมือที่ต้องการแจ้งซ่อม *</label>
+          <select id="repairEquipCode" onchange="autoFillRepairEquip(this.value)">
+            <option value="">-- เลือกเครื่องมือจากทะเบียน --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>รหัสเครื่อง</label><input id="repairCodeDisp" readonly style="background:#f6f9fc;"></div>
+        <div class="form-group"><label>แผนก</label><input id="repairDeptDisp" readonly style="background:#f6f9fc;"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--warning);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--warning);">
+        📋 รายละเอียดการแจ้งซ่อม
+      </div>
+      <div class="form-grid" style="margin-bottom:18px;">
+        <div class="form-group"><label>ความเร่งด่วน *</label>
+          <select id="repairUrgency">
+            <option value="ด่วนมาก">🔴 ด่วนมาก (ภายใน 24 ชม.)</option>
+            <option value="ด่วน">🟠 ด่วน (ภายใน 3 วัน)</option>
+            <option value="ปานกลาง" selected>🟡 ปานกลาง (ภายใน 1 สัปดาห์)</option>
+            <option value="ไม่ด่วน">🟢 ไม่ด่วน</option>
+          </select>
+        </div>
+        <div class="form-group"><label>ประเภทการซ่อม</label>
+          <select id="repairType">
+            <option>ซ่อมภายใน</option>
+            <option>ส่งซ่อมภายนอก</option>
+            <option>เรียกช่างบริษัท</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>อาการ / ปัญหาที่พบ *</label>
+          <textarea id="repairSymptom" placeholder="อธิบายอาการและปัญหาที่พบโดยละเอียด..." style="min-height:80px;"></textarea>
+        </div>
+        <div class="form-group"><label>ผู้แจ้งซ่อม *</label><input id="repairBy" placeholder="ชื่อผู้แจ้งซ่อม"></div>
+        <div class="form-group"><label>วันที่แจ้ง</label><input type="date" id="repairDate"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--info);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--info);">
+        ⏱️ Downtime และค่าใช้จ่าย
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>วันที่เครื่องหยุดใช้งาน (Downtime เริ่ม)</label>
+          <input type="date" id="repairDowntimeStart">
+        </div>
+        <div class="form-group">
+          <label>วันที่กลับมาใช้งาน (Downtime สิ้นสุด)</label>
+          <input type="date" id="repairDowntimeEnd" onchange="calcDowntime()">
+        </div>
+        <div class="form-group">
+          <label>Downtime รวม (วัน)</label>
+          <div id="downtimeDisplay" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#F4F8FC;font-size:13px;font-weight:700;color:var(--danger);">
+            — กรอกวันเริ่ม-สิ้นสุดก่อน —
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ค่าใช้จ่ายในการซ่อม (บาท)</label>
+          <input type="number" id="repairCost" placeholder="0" min="0">
+        </div>
+        <div class="form-group full"><label>หมายเหตุ</label>
+          <textarea id="repairNote" placeholder="รายละเอียดเพิ่มเติม เช่น อะไหล่ที่ต้องการ..."></textarea>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addRepairModal')">ยกเลิก</button>
+      <button class="btn btn-danger" onclick="submitRepair()">🆘 แจ้งซ่อม</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add PM Modal -->
+<div class="modal-overlay" id="addPMModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header" style="background:linear-gradient(135deg,#005B8E,#0077B6);border-radius:12px 12px 0 0;">
+      <span style="font-size:20px;">🛠️</span>
+      <div>
+        <div style="color:#fff;font-size:16px;font-weight:700;">บันทึกการบำรุงรักษา (PM)</div>
+        <div style="color:rgba(255,255,255,0.75);font-size:12px;margin-top:2px;">Preventive Maintenance — โรงพยาบาลยางชุมน้อย</div>
+      </div>
+      <button class="close-btn" onclick="closeModal('addPMModal')" style="background:rgba(255,255,255,0.15);color:#fff;margin-left:auto;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>เครื่องมือที่บำรุงรักษา *</label>
+          <select id="pmEquipCode" onchange="autoFillPMEquip(this.value)">
+            <option value="">-- เลือกเครื่องมือจากทะเบียน --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>รหัสเครื่อง</label><input id="pmCodeDisp" readonly style="background:#f6f9fc;"></div>
+        <div class="form-group"><label>แผนก</label><input id="pmDeptDisp" readonly style="background:#f6f9fc;"></div>
+        <div class="form-group"><label>วันที่บำรุงรักษา *</label><input type="date" id="pmDate"></div>
+        <div class="form-group"><label>ความถี่ PM</label>
+          <select id="pmFreq"><option>รายปี</option><option>6 เดือน</option><option>3 เดือน</option><option>รายเดือน</option></select>
+        </div>
+        <div class="form-group"><label>ดำเนินการโดย *</label><input id="pmBy" placeholder="ชื่อช่าง / บริษัท"></div>
+        <div class="form-group"><label>ค่าใช้จ่าย (บาท)</label><input type="number" id="pmCost" placeholder="0" min="0"></div>
+        <div class="form-group full"><label>รายละเอียด PM *</label>
+          <textarea id="pmDetail" placeholder="รายการที่ดำเนินการ เช่น เปลี่ยนฟิลเตอร์, ทำความสะอาด, ทดสอบการทำงาน..."></textarea>
+        </div>
+        <div class="form-group full"><label>ผลการบำรุงรักษา</label>
+          <select id="pmResult">
+            <option>✅ ผ่าน — ปกติ</option>
+            <option>⚠️ ผ่าน — แนะนำติดตาม</option>
+            <option>❌ พบความผิดปกติ — ต้องซ่อม</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>หมายเหตุ</label>
+          <textarea id="pmNote" placeholder="ข้อสังเกตเพิ่มเติม..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addPMModal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitPM()">💾 บันทึก PM</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Calibration Modal -->
+<!-- Add / Edit Calibration Modal -->
+<div class="modal-overlay" id="addCalibModal">
+  <div class="modal" style="max-width:660px;">
+    <div class="modal-header">
+      <span>⚖️</span>
+      <h3 id="calibModalTitle">บันทึกการสอบเทียบ</h3>
+      <button class="close-btn" onclick="closeModal('addCalibModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="calibEditId">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>เครื่องมือที่สอบเทียบ *</label>
+          <select id="calibEquipCode" onchange="autoFillCalibEquip(this.value)">
+            <option value="">-- เลือกเครื่องมือ --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>รหัสเครื่อง</label><input id="calibCode" placeholder="กรอกเองหรือเลือกด้านบน" readonly style="background:#f6f9fc;"></div>
+        <div class="form-group"><label>แผนก</label><input id="calibDeptInput" placeholder="-" readonly style="background:#f6f9fc;"></div>
+        <div class="form-group"><label>วันที่สอบเทียบ *</label><input type="date" id="calibDate"></div>
+        <div class="form-group"><label>วันครบกำหนดถัดไป *</label><input type="date" id="calibNextDate"></div>
+        <div class="form-group"><label>สอบเทียบโดย *</label><input id="calibBy" placeholder="ชื่อผู้/หน่วยงาน เช่น NIMT, ช่างภายใน"></div>
+        <div class="form-group"><label>ผลการสอบเทียบ *</label>
+          <select id="calibResult">
+            <option value="ผ่าน">✅ ผ่าน</option>
+            <option value="ผ่าน (มีเงื่อนไข)">⚠️ ผ่าน (มีเงื่อนไข)</option>
+            <option value="ไม่ผ่าน">❌ ไม่ผ่าน</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>หมายเหตุ</label><textarea id="calibNote" placeholder="รายละเอียดการสอบเทียบ ค่าผลลัพธ์ เงื่อนไข ฯลฯ"></textarea></div>
+
+        <!-- FILE ATTACH SECTION -->
+        <div class="form-group full">
+          <label>📎 แนบเอกสาร (ใบรับรอง / รายงานผล)</label>
+          <div id="calibDropZone" style="border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;background:#FAFCFF;"
+            onclick="document.getElementById('calibFileInput').click()"
+            ondragover="event.preventDefault();this.style.borderColor='var(--primary)';this.style.background='#EBF5FF'"
+            ondragleave="this.style.borderColor='var(--border)';this.style.background='#FAFCFF'"
+            ondrop="handleCalibDrop(event)">
+            <div style="font-size:28px;margin-bottom:8px;">📂</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text2);">คลิกหรือลากไฟล์มาวางที่นี่</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px;">รองรับ PDF, JPG, PNG, Word • ขนาดไม่เกิน 10MB ต่อไฟล์</div>
+          </div>
+          <input type="file" id="calibFileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="display:none;" onchange="handleCalibFiles(this.files)">
+
+          <!-- File Preview List -->
+          <div id="calibFileList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addCalibModal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveCalib()">💾 บันทึกการสอบเทียบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Document Modal -->
+<div class="modal-overlay" id="viewDocModal">
+  <div class="modal" style="max-width:800px;">
+    <div class="modal-header">
+      <span>📄</span>
+      <h3 id="viewDocTitle">ดูเอกสารสอบเทียบ</h3>
+      <button class="close-btn" onclick="closeModal('viewDocModal')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      <!-- Doc info bar -->
+      <div id="viewDocInfo" style="padding:12px 20px;background:#F4F8FC;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);"></div>
+      <!-- File list -->
+      <div id="viewDocFileList" style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;"></div>
+      <!-- Inline preview area -->
+      <div id="viewDocPreview" style="padding:0 20px 16px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('viewDocModal')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Borrow Modal -->
+<div class="modal-overlay" id="addBorrowModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>📤</span>
+      <h3>บันทึกการยืมเครื่องมือ</h3>
+      <button class="close-btn" onclick="closeModal('addBorrowModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>เครื่องมือที่ยืม *</label><input placeholder="ชื่อหรือรหัสเครื่องมือ"></div>
+        <div class="form-group"><label>จำนวน</label><input type="number" value="1"></div>
+        <div class="form-group"><label>แผนกที่ยืม</label><select><option>-- เลือกแผนก --</option><option>ER (ห้องฉุกเฉิน)</option><option>IPD (ผู้ป่วยใน)</option><option>LR (ห้องคลอด)</option><option>OPD (ผู้ป่วยนอก)</option><option>NCD</option><option>PCU</option><option>LAB (ห้องปฏิบัติการ)</option><option>ห้องยา (เภสัชกรรม)</option><option>ทันตกรรม</option><option>งานคร.</option><option>กายภาพบำบัด</option><option>แผนไทย</option><option>IT</option><option>ส่วนกลาง</option></select></div>
+        <div class="form-group"><label>ผู้ยืม *</label><input placeholder="ชื่อผู้ยืม"></div>
+        <div class="form-group"><label>วันที่ยืม</label><input type="date"></div>
+        <div class="form-group"><label>กำหนดคืน</label><input type="date"></div>
+        <div class="form-group full"><label>วัตถุประสงค์</label><textarea placeholder="ระบุวัตถุประสงค์การยืม..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addBorrowModal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="closeModal('addBorrowModal');showToast('บันทึกการยืมเรียบร้อย')">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR CODE MODAL -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header" style="background:var(--primary);color:#fff;border-radius:12px 12px 0 0;">
+      <span>🔲</span>
+      <h3 style="color:#fff;" id="qrEquipName">QR Code เครื่องมือแพทย์</h3>
+      <button class="close-btn" onclick="closeModal('qrModal')" style="background:rgba(255,255,255,0.15);color:#fff;">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px;">
+
+      <!-- STICKER PREVIEW -->
+      <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:10px;text-align:center;letter-spacing:0.5px;text-transform:uppercase;">ตัวอย่างสติ้กเกอร์ที่จะพิมพ์</div>
+
+      <div id="qrStickerPreview" style="
+        display:flex; flex-direction:row;
+        border:2px solid #222; border-radius:4px;
+        background:#fff; overflow:hidden;
+        font-family:'Sarabun',sans-serif;
+        width:100%; max-width:380px; margin:0 auto;
+        box-shadow:0 4px 16px rgba(0,0,0,0.12);
+      ">
+        <!-- LEFT: QR + หน่วยงาน -->
+        <div style="
+          display:flex; flex-direction:column; align-items:center;
+          padding:8px 6px 6px;
+          border-right:1.5px solid #222;
+          min-width:100px; background:#fff;
+        ">
+          <div id="qrCodeBox" style="width:80px;height:80px;"></div>
+          <div style="margin-top:4px;border-top:1.5px solid #222;width:100%;text-align:center;padding-top:4px;">
+            <span id="qrDeptLabel" style="font-size:12px;font-weight:700;color:#111;letter-spacing:0.5px;"></span>
+          </div>
+        </div>
+
+        <!-- RIGHT: ข้อมูลเครื่องมือ -->
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:0;">
+          <!-- ชื่อเครื่องมือ -->
+          <div style="padding:7px 10px 6px;border-bottom:1.5px solid #222;">
+            <div id="qrNameLabel" style="font-size:14px;font-weight:700;color:#111;line-height:1.3;"></div>
+          </div>
+
+          <!-- รหัสคุรุภัณฑ์ -->
+          <div style="padding:5px 10px;border-bottom:1.5px solid #222;">
+            <div style="font-size:10px;color:#555;margin-bottom:1px;">รหัสคุรุภัณฑ์</div>
+            <div id="qrCodeLabel" style="font-size:13px;font-weight:700;color:#111;letter-spacing:0.3px;"></div>
+          </div>
+
+          <!-- วันรับเครื่อง + วันหมดประกัน -->
+          <div style="padding:5px 10px;display:flex;justify-content:space-between;align-items:flex-end;">
+            <div>
+              <div style="font-size:9px;color:#555;">รับ:</div>
+              <div id="qrReceiveLabel" style="font-size:11px;font-weight:600;color:#111;"></div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:9px;color:#555;">ประกัน:</div>
+              <div id="qrWarrantyLabel" style="font-size:11px;font-weight:600;color:#111;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตัวเลือกขนาด -->
+      <div style="margin-top:14px;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <div style="font-size:12px;color:var(--text2);font-weight:600;">ขนาดสติ้กเกอร์:</div>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+          <input type="radio" name="stickerSize" value="small" onchange="resizeSticker(this.value)">
+          เล็ก (4×2 ซม.)
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+          <input type="radio" name="stickerSize" value="medium" checked onchange="resizeSticker(this.value)">
+          กลาง (7×3 ซม.)
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+          <input type="radio" name="stickerSize" value="large" onchange="resizeSticker(this.value)">
+          ใหญ่ (10×4 ซม.)
+        </label>
+      </div>
+
+      <div style="background:#EBF5FF;border-radius:6px;padding:8px 12px;margin-top:12px;font-size:11px;color:#165A94;text-align:center;">
+        <span id="qrScanHint">📱 สแกน QR Code ด้วยกล้อง LINE / กล้องมือถือ</span><br>
+        <span style="font-size:10px;opacity:0.8;">💡 กด <strong>🖨️ พิมพ์สติ้กเกอร์</strong> → Paper size: Label หรือ Custom → Scale 100%</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('qrModal')">ปิด</button>
+      <button class="btn btn-primary" onclick="printQRSticker()">🖨️ พิมพ์สติ้กเกอร์</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CLEAR DATA MODAL ===== -->
+<div class="modal-overlay" id="clearDataModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header" style="background:var(--danger);border-radius:12px 12px 0 0;">
+      <span style="font-size:20px;">⚠️</span>
+      <h3 style="color:#fff;" id="clearModalTitle">ยืนยันการล้างข้อมูล</h3>
+      <button class="close-btn" onclick="closeModal('clearDataModal')" style="background:rgba(255,255,255,0.15);color:#fff;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:8px 0 16px;">
+        <div style="font-size:48px;margin-bottom:12px;">🗑️</div>
+        <div id="clearModalDesc" style="font-size:14px;color:var(--text);line-height:1.6;"></div>
+      </div>
+      <div style="background:#FFF8F8;border:1px solid #FDECEA;border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--danger);">
+        ⚠️ การกระทำนี้ไม่สามารถย้อนกลับได้ — ข้อมูลในโปรแกรมจะหายถาวร<br>
+        (ข้อมูลใน Google Sheets จะยังคงอยู่)
+      </div>
+      <div style="margin-top:14px;">
+        <label style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="clearConfirmCheck" onchange="document.getElementById('clearConfirmBtn').disabled=!this.checked;">
+          ฉันเข้าใจและยืนยันจะล้างข้อมูล
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('clearDataModal')">ยกเลิก</button>
+      <button class="btn btn-danger" id="clearConfirmBtn" disabled onclick="executeClearData()">🗑️ ล้างข้อมูลเลย</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="
+  position:fixed; bottom:24px; right:24px;
+  background:#1A2F42; color:#fff;
+  padding:12px 20px; border-radius:10px;
+  font-size:14px; font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+  transform:translateY(80px); opacity:0;
+  transition:all 0.3s; z-index:9999;
+  display:flex; align-items:center; gap:8px;
+">✅ <span id="toastMsg"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+// ===== QR CODE WRAPPER — ใช้ CDN library มาตรฐาน (สแกนได้จริง รองรับภาษาไทย UTF-8) =====
+
+function createQRCode(container, options) {
+  container.innerHTML = '';
+
+  // แปลงข้อความเป็น UTF-8 ตามมาตรฐาน QR Code สากล
+  var text = options.text || 'QR';
+
+  // สร้าง QR ขนาดใหญ่ (400x400) แล้วใช้ CSS ย่อลง → คมชัด สแกนง่าย
+  var renderSize = 400;
+  var displaySize = options.width || 80;
+
+  var wrapper = document.createElement('div');
+  wrapper.style.cssText = 'width:' + displaySize + 'px;height:' + displaySize + 'px;overflow:hidden;display:inline-block;line-height:0;';
+
+  var inner = document.createElement('div');
+  inner.style.cssText = 'transform-origin:top left;transform:scale(' + (displaySize/renderSize) + ');width:' + renderSize + 'px;height:' + renderSize + 'px;';
+
+  wrapper.appendChild(inner);
+  container.appendChild(wrapper);
+
+  try {
+    new QRCode(inner, {
+      text: text,
+      width: renderSize,
+      height: renderSize,
+      colorDark: options.colorDark || '#000000',
+      colorLight: options.colorLight || '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch(err) {
+    // fallback: ตัดข้อความแล้วลองใหม่
+    try {
+      new QRCode(inner, {
+        text: text.substring(0, 80),
+        width: renderSize,
+        height: renderSize,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    } catch(err2) {
+      container.innerHTML = '<div style="width:' + displaySize + 'px;height:' + displaySize + 'px;display:flex;align-items:center;justify-content:center;background:#fee;border:1px dashed #f00;font-size:9px;color:#c00;text-align:center;padding:4px;">QR Error</div>';
+    }
+  }
+}
+
+function getQRDataURL(container) {
+  // รอ QRCode library render เสร็จก่อน (async)
+  return new Promise(function(resolve) {
+    setTimeout(function() {
+      var img = container.querySelector('img');
+      var canvas = container.querySelector('canvas');
+      if (img && img.src && img.src.startsWith('data:')) {
+        resolve(img.src);
+      } else if (canvas) {
+        resolve(canvas.toDataURL('image/png'));
+      } else {
+        resolve(null);
+      }
+    }, 100);
+  });
+}
+</script>
+
+
+<script>
+// ===== DATE HELPERS =====
+// Convert ISO date string (YYYY-MM-DD) → วัน/เดือน/ปีพศ (dd/mm/yyyy+543)
+function isoToThaiDate(iso) {
+  if (!iso || iso === '-') return '-';
+  const [y, m, d] = iso.split('-');
+  if (!y || !m || !d) return '-';
+  return `${d}/${m}/${parseInt(y) + 543}`;
+}
+
+// Convert stored Thai date dd/mm/yyyy(BE) → ISO for JS Date
+function thaiDateToISO(td) {
+  if (!td || td === '-') return null;
+  const parts = td.split('/');
+  if (parts.length !== 3) return null;
+  const [d, m, y] = parts;
+  const ce = parseInt(y) > 2400 ? parseInt(y) - 543 : parseInt(y);
+  return `${ce}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+}
+
+// Calculate lifespan from receiveDate (Thai BE dd/mm/yyyy) to today → "X ปี Y เดือน"
+function calcLifespan(thaiDate) {
+  const iso = thaiDateToISO(thaiDate);
+  if (!iso) return '-';
+  const start = new Date(iso);
+  const now = new Date();
+  if (isNaN(start)) return '-';
+  let years = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth() - start.getMonth();
+  if (months < 0) { years--; months += 12; }
+  if (years < 0) return '0 ปี 0 เดือน';
+  return `${years} ปี ${months} เดือน`;
+}
+
+// Calculate lifespan from ISO date string (YYYY-MM-DD) to today
+function calcLifespanFromISO(iso) {
+  if (!iso) return null;
+  const start = new Date(iso);
+  if (isNaN(start)) return null;
+  const now = new Date();
+  let years = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth() - start.getMonth();
+  if (months < 0) { years--; months += 12; }
+  if (years < 0) return '0 ปี 0 เดือน';
+  return `${years} ปี ${months} เดือน`;
+}
+
+// Update lifespan display box in ADD modal when date changes
+function updateNewLifespanDisplay(isoVal) {
+  const el = document.getElementById('newLifespanDisplay');
+  if (!el) return;
+  const result = calcLifespanFromISO(isoVal);
+  if (result) {
+    el.textContent = result;
+    el.style.color = 'var(--primary)';
+    el.style.fontStyle = 'normal';
+    el.style.fontWeight = '700';
+    el.style.background = '#EBF5FF';
+    el.style.borderColor = 'var(--primary)';
+  } else {
+    el.textContent = '— กรอกวันที่รับเครื่องก่อน —';
+    el.style.color = 'var(--text3)';
+    el.style.fontStyle = 'italic';
+    el.style.fontWeight = '400';
+    el.style.background = '#F4F8FC';
+    el.style.borderColor = 'var(--border)';
+  }
+}
+
+// Update lifespan display box in EDIT modal
+function updateEditLifespanDisplay(isoVal) {
+  const el = document.getElementById('editLifespanDisplay');
+  if (!el) return;
+  const result = calcLifespanFromISO(isoVal);
+  if (result) {
+    el.textContent = result;
+    el.style.color = 'var(--primary)';
+    el.style.fontWeight = '700';
+    el.style.background = '#EBF5FF';
+    el.style.borderColor = 'var(--primary)';
+  } else {
+    el.textContent = '— ยังไม่มีวันที่รับเครื่อง —';
+    el.style.color = 'var(--text3)';
+    el.style.fontWeight = '400';
+    el.style.background = '#F4F8FC';
+    el.style.borderColor = 'var(--border)';
+  }
+}
+
+// ===== SAMPLE DATA (receiveDateISO stored as ISO for input fields) =====
+const equipmentData = [
+  { code:'EQ-0001', name:'Ventilator Hamilton G5', brand:'Hamilton', model:'G5', dept:'IPD (ผู้ป่วยใน)',
+    price:'1,850,000', year:'2564', status:'พร้อมใช้งาน', pm:'01/07/2568',
+    manufacturer:'Hamilton Medical AG', supplier:'บ.เมดทรอนิค จำกัด', techPhone:'081-234-5678',
+    receiveDate:'15/03/2564', warrantyEnd:'15/03/2567', batteryDate:'01/12/2566',
+    serial:'HG5-20210315', lifespan:'10', note:'ติดตั้งที่ห้องผู้ป่วยหนัก' },
+  { code:'EQ-0002', name:'Vital Signs Monitor Mindray', brand:'Mindray', model:'MEC-1200', dept:'ER (ห้องฉุกเฉิน)',
+    price:'145,000', year:'2565', status:'พร้อมใช้งาน', pm:'10/06/2568',
+    manufacturer:'Mindray Medical Int.', supplier:'บ.ไทยเมดิคอล จำกัด', techPhone:'082-345-6789',
+    receiveDate:'20/06/2565', warrantyEnd:'20/06/2568', batteryDate:'-',
+    serial:'MEC-20220620', lifespan:'7', note:'' },
+  { code:'EQ-0003', name:'Defibrillator Zoll AED Plus', brand:'Zoll', model:'AED Plus', dept:'ER (ห้องฉุกเฉิน)',
+    price:'280,000', year:'2566', status:'พร้อมใช้งาน', pm:'15/09/2568',
+    manufacturer:'Zoll Medical Corp.', supplier:'บ.เฮลท์ไลน์ จำกัด', techPhone:'083-456-7890',
+    receiveDate:'10/01/2566', warrantyEnd:'10/01/2569', batteryDate:'10/01/2566',
+    serial:'ZOLL-20230110', lifespan:'10', note:'' },
+  { code:'EQ-0004', name:'EKG Machine 12-Lead', brand:'Schiller', model:'AT-102', dept:'OPD (ผู้ป่วยนอก)',
+    price:'120,000', year:'2562', status:'กำลังซ่อม', pm:'-',
+    manufacturer:'Schiller AG', supplier:'บ.สยามเมดิค จำกัด', techPhone:'084-567-8901',
+    receiveDate:'05/08/2562', warrantyEnd:'05/08/2565', batteryDate:'20/03/2566',
+    serial:'SCH-20190805', lifespan:'10', note:'รอเปลี่ยนสายนำสัญญาณ' },
+  { code:'EQ-0005', name:'Autoclave 134°C (CSR-01)', brand:'Tuttnauer', model:'3870M', dept:'ส่วนกลาง',
+    price:'380,000', year:'2563', status:'พร้อมใช้งาน', pm:'02/06/2568',
+    manufacturer:'Tuttnauer Europe', supplier:'บ.ไทยสเตอร์ จำกัด', techPhone:'085-678-9012',
+    receiveDate:'12/11/2563', warrantyEnd:'12/11/2566', batteryDate:'-',
+    serial:'TUT-20201112', lifespan:'15', note:'' },
+  { code:'EQ-0006', name:'Ultrasound Portable GE Vscan', brand:'GE', model:'Vscan Air', dept:'OPD (ผู้ป่วยนอก)',
+    price:'650,000', year:'2566', status:'พร้อมใช้งาน', pm:'20/08/2568',
+    manufacturer:'GE Healthcare', supplier:'บ.GE Thailand จำกัด', techPhone:'086-789-0123',
+    receiveDate:'25/04/2566', warrantyEnd:'25/04/2569', batteryDate:'-',
+    serial:'GEVSCAN-20230425', lifespan:'8', note:'' },
+  { code:'EQ-0007', name:'CBC Analyzer Sysmex XN-550', brand:'Sysmex', model:'XN-550', dept:'LAB (ห้องปฏิบัติการ)',
+    price:'1,200,000', year:'2565', status:'พร้อมใช้งาน', pm:'15/11/2568',
+    manufacturer:'Sysmex Corporation', supplier:'บ.ซีเมนส์เฮลธ์ จำกัด', techPhone:'087-890-1234',
+    receiveDate:'01/09/2565', warrantyEnd:'01/09/2568', batteryDate:'-',
+    serial:'SYS-20220901', lifespan:'10', note:'' },
+  { code:'EQ-0008', name:'Bilirubin Meter APEL BR-502', brand:'APEL', model:'BR-502', dept:'LAB (ห้องปฏิบัติการ)',
+    price:'85,000', year:'2564', status:'พร้อมใช้งาน', pm:'01/08/2568',
+    manufacturer:'APEL Co. Ltd.', supplier:'บ.ไบโอเชน จำกัด', techPhone:'088-901-2345',
+    receiveDate:'30/04/2564', warrantyEnd:'30/04/2567', batteryDate:'-',
+    serial:'10168', lifespan:'7', note:'' },
+  { code:'EQ-0009', name:'X-Ray Machine DR Carestream', brand:'Carestream', model:'DRX-Revolution', dept:'OPD (ผู้ป่วยนอก)',
+    price:'3,200,000', year:'2566', status:'พร้อมใช้งาน', pm:'20/06/2568',
+    manufacturer:'Carestream Health', supplier:'บ.แคร์สตรีม จำกัด', techPhone:'089-012-3456',
+    receiveDate:'30/03/2566', warrantyEnd:'30/03/2569', batteryDate:'-',
+    serial:'CSD-20230330', lifespan:'12', note:'' },
+  { code:'EQ-0010', name:'Infusion Pump B.Braun Perfusor', brand:'B.Braun', model:'Perfusor Space', dept:'IPD (ผู้ป่วยใน)',
+    price:'95,000', year:'2565', status:'ส่งซ่อมภายนอก', pm:'-',
+    manufacturer:'B.Braun Melsungen AG', supplier:'บ.บีบราวน์ (ไทย) จำกัด', techPhone:'088-901-2345',
+    receiveDate:'22/02/2565', warrantyEnd:'22/02/2568', batteryDate:'22/02/2565',
+    serial:'BBP-20220222', lifespan:'8', note:'ส่งซ่อมเซ็นเซอร์แรงดัน' },
+  { code:'EQ-0011', name:'Dental Unit Gnatus', brand:'Gnatus', model:'G-Tec', dept:'ทันตกรรม',
+    price:'420,000', year:'2566', status:'พร้อมใช้งาน', pm:'01/10/2568',
+    manufacturer:'Gnatus Equipamentos Medico', supplier:'บ.เดนทัลโปร จำกัด', techPhone:'091-234-5678',
+    receiveDate:'15/06/2566', warrantyEnd:'15/06/2569', batteryDate:'-',
+    serial:'GNA-20230615', lifespan:'15', note:'' },
+  { code:'EQ-0012', name:'Ultrasound Therapy Chattanooga', brand:'Chattanooga', model:'Intelect Mobile', dept:'กายภาพบำบัด',
+    price:'180,000', year:'2565', status:'พร้อมใช้งาน', pm:'01/09/2568',
+    manufacturer:'DJO Global', supplier:'บ.ฟิสิโอไทย จำกัด', techPhone:'092-345-6789',
+    receiveDate:'10/07/2565', warrantyEnd:'10/07/2568', batteryDate:'-',
+    serial:'CHAT-20220710', lifespan:'10', note:'' },
+  { code:'EQ-0013', name:'CTG Machine Edan F9', brand:'Edan', model:'F9 Express', dept:'LR (ห้องคลอด)',
+    price:'220,000', year:'2566', status:'พร้อมใช้งาน', pm:'15/08/2568',
+    manufacturer:'Edan Instruments Inc.', supplier:'บ.ไทยเมดิคอล จำกัด', techPhone:'082-345-6789',
+    receiveDate:'20/02/2566', warrantyEnd:'20/02/2569', batteryDate:'-',
+    serial:'EDAN-20230220', lifespan:'10', note:'ห้องคลอด' },
+];
+
+// ===== STATUS CONFIG =====
+const statusColors = {
+  'พร้อมใช้งาน': 'badge-success',
+  'กำลังซ่อม': 'badge-warning',
+  'ส่งซ่อมภายนอก': 'badge-info',
+  'รอจัดหา': 'badge-warning',
+  'ชำรุด': 'badge-danger',
+  'เกษียณ': 'badge-gray',
+};
+
+const statusBgMap = {
+  'พร้อมใช้งาน': '#1BA94C',
+  'กำลังซ่อม': '#E07B00',
+  'ส่งซ่อมภายนอก': '#2475B0',
+  'รอจัดหา': '#E07B00',
+  'ชำรุด': '#C0392B',
+  'เกษียณ': '#6c757d',
+};
+
+// ===== RENDER TABLE =====
+function renderEquipTable(data) {
+  const tbody = document.getElementById('equipBody');
+  tbody.innerHTML = data.map(e => {
+    const lifeAuto = e.receiveDate && e.receiveDate !== '-' ? calcLifespan(e.receiveDate) : (e.lifespan && e.lifespan !== '-' ? e.lifespan + ' ปี' : '-');
+    return `
+    <tr>
+      <td><strong style="color:var(--primary);">${e.code}</strong></td>
+      <td>
+        <div style="font-weight:600;">${e.name}</div>
+        <div style="font-size:11px;color:var(--text3);">${e.brand} / ${e.model}</div>
+      </td>
+      <td>${e.dept}</td>
+      <td style="text-align:right;">${e.price}</td>
+      <td style="text-align:center;font-size:12px;">${e.receiveDate || e.year}</td>
+      <td><span class="badge ${statusColors[e.status] || 'badge-gray'}"><span class="badge-dot"></span>${e.status}</span></td>
+      <td style="font-size:12px;">${lifeAuto}</td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="icon-btn" onclick="viewEquipDetail('${e.code}')" title="ดูรายละเอียด" style="font-size:15px;">👁️</button>
+          <button class="icon-btn" onclick="showQR('${e.code}')" title="QR Code" style="font-size:15px;">🔲</button>
+          <button class="icon-btn edit" onclick="editEquip('${e.code}')" title="แก้ไข" style="font-size:15px;">✏️</button>
+          <button class="icon-btn del" onclick="deleteEquip('${e.code}')" title="ลบ" style="font-size:15px;">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+renderEquipTable(equipmentData);
+
+function filterTable(q) {
+  const filtered = equipmentData.filter(e =>
+    e.name.toLowerCase().includes(q.toLowerCase()) ||
+    e.code.toLowerCase().includes(q.toLowerCase()) ||
+    e.dept.toLowerCase().includes(q.toLowerCase()) ||
+    e.brand.toLowerCase().includes(q.toLowerCase())
+  );
+  renderEquipTable(filtered);
+}
+function filterByDept(dept) { renderEquipTable(dept ? equipmentData.filter(e=>e.dept===dept) : equipmentData); }
+function filterByStatus(status) { renderEquipTable(status ? equipmentData.filter(e=>e.status===status) : equipmentData); }
+
+// ===== QR CODE MODAL =====
+// ===== QR STICKER =====
+let _qrCurrentEquip = null;
+
+// GAS URL (เดียวกับที่ใช้ sync data) — QR จะ encode URL นี้ + รหัสเครื่อง
+// มือถือสแกน → เปิด URL → เห็นข้อมูลเครื่องมือทันที
+function getQRUrl(code) {
+  if (GAS_URL && GAS_URL.length > 10) {
+    return GAS_URL + '?action=card&code=' + encodeURIComponent(code);
+  }
+  // ถ้ายังไม่มี GAS URL ให้ encode ข้อความข้อมูลแทน
+  return null;
+}
+
+function showQR(code) {
+  const e = equipmentData.find(x => x.code === code);
+  if (!e) return;
+  _qrCurrentEquip = e;
+
+  // กรอกข้อมูลใน sticker labels
+  document.getElementById('qrEquipName').textContent = e.name;
+  document.getElementById('qrNameLabel').textContent = e.name;
+  document.getElementById('qrCodeLabel').textContent = 'ID: ' + e.code;
+  document.getElementById('qrDeptLabel').textContent = (e.dept || '').replace(/\s*\(.*?\)\s*/g,'').trim() || 'รพ.ยางชุมน้อย';
+  document.getElementById('qrReceiveLabel').textContent = e.receiveDate || '-';
+  document.getElementById('qrWarrantyLabel').textContent = e.warrantyEnd || '-';
+
+  // เนื้อหาใน QR — ถ้ามี GAS URL ใช้ URL (มือถือสแกนแล้วเปิดเว็บได้เลย)
+  // ถ้าไม่มี ใช้ข้อความสั้น
+  var qrUrl = getQRUrl(code);
+  var qrText = qrUrl || [
+    e.code,
+    (e.name || '').substring(0, 25),
+    ((e.brand||'') + ' ' + (e.model||'')).trim().substring(0, 20),
+    (e.serial && e.serial !== '-') ? e.serial : '',
+    (e.dept || '').replace(/\s*\(.*?\)\s*/g,'').trim().substring(0, 10)
+  ].filter(Boolean).join('\n');
+
+  const qrContainer = document.getElementById('qrCodeBox');
+  qrContainer.innerHTML = '';
+  createQRCode(qrContainer, {
+    text: qrText,
+    width: 80, height: 80,
+    colorDark: '#000000', colorLight: '#ffffff'
+  });
+
+  // แสดงคำแนะนำ
+  const hint = document.getElementById('qrScanHint');
+  if (hint) {
+    hint.textContent = qrUrl
+      ? '📱 สแกนแล้วเปิดหน้าข้อมูลเครื่องมือในมือถือ'
+      : '📱 สแกนได้ด้วยกล้อง LINE / กล้องมือถือ (ข้อมูลข้อความ)';
+  }
+
+  openModal('qrModal');
+}
+
+function resizeSticker(size) {
+  const sticker = document.getElementById('qrStickerPreview');
+  const qrBox = document.getElementById('qrCodeBox');
+  const sizes = {
+    small:  { w:'220px', qr:60,  nameSize:'11px', codeSize:'11px', dateSize:'10px', leftMin:'75px' },
+    medium: { w:'380px', qr:80,  nameSize:'14px', codeSize:'13px', dateSize:'11px', leftMin:'100px' },
+    large:  { w:'520px', qr:110, nameSize:'16px', codeSize:'15px', dateSize:'12px', leftMin:'130px' },
+  };
+  const s = sizes[size] || sizes.medium;
+  sticker.style.maxWidth = s.w;
+  sticker.style.width = s.w;
+  qrBox.style.width = s.qr + 'px';
+  qrBox.style.height = s.qr + 'px';
+  document.getElementById('qrNameLabel').style.fontSize = s.nameSize;
+  document.getElementById('qrCodeLabel').style.fontSize = s.codeSize;
+  document.getElementById('qrReceiveLabel').style.fontSize = s.dateSize;
+  document.getElementById('qrWarrantyLabel').style.fontSize = s.dateSize;
+
+  // re-generate QR ขนาดใหม่
+  if (_qrCurrentEquip) {
+    const e = _qrCurrentEquip;
+    const brand = (e.brand && e.brand !== '-') ? e.brand : '';
+    const model = (e.model && e.model !== '-') ? e.model : '';
+    const serial = (e.serial && e.serial !== '-') ? e.serial : '';
+    const dept = (e.dept || '').replace(/\s*\(.*?\)\s*/g,'').trim();
+    const qrText = [e.code, e.name.substring(0,30), brand+(model?' '+model:''), serial?'SN:'+serial:'', dept, e.status].filter(Boolean).join('\n');
+    qrBox.innerHTML = '';
+    createQRCode(qrBox, {
+      text: qrText, width: s.qr, height: s.qr,
+      colorDark: '#000000', colorLight: '#ffffff'
+    });
+  }
+}
+
+async function printQRSticker() {
+  if (!_qrCurrentEquip) return;
+  const e = _qrCurrentEquip;
+
+  const dept = (e.dept || '').replace(/\s*\(.*?\)\s*/g, '').trim();
+
+  // ดึง QR dataURL จาก img/canvas ที่ render ไว้แล้ว (รอ async)
+  const qrContainer = document.getElementById('qrCodeBox');
+  let qrDataURL = await getQRDataURL(qrContainer);
+
+  // ถ้ายังไม่มี ให้ render ใหม่
+  if (!qrDataURL) {
+    const printDiv = document.createElement('div');
+    printDiv.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
+    document.body.appendChild(printDiv);
+    const qrUrl = getQRUrl(e.code);
+    const qrText = qrUrl || [e.code, (e.name||'').substring(0,25), ((e.brand||'')+' '+(e.model||'')).trim().substring(0,20), e.serial||'', dept.substring(0,10)].filter(Boolean).join('\n');
+    try {
+      new QRCode(printDiv, { text: qrText.substring(0,100), width:400, height:400, colorDark:'#000', colorLight:'#fff', correctLevel:QRCode.CorrectLevel.M });
+      qrDataURL = await getQRDataURL(printDiv);
+    } catch(err) {}
+    document.body.removeChild(printDiv);
+  }
+
+  const w = window.open('', '_blank', 'width=500,height=400');
+  w.document.write(`<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .sticker {
+    display: flex;
+    flex-direction: row;
+    border: 2px solid #111;
+    border-radius: 4px;
+    background: #fff;
+    overflow: hidden;
+    width: 280px;
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 5px 4px;
+    border-right: 1.5px solid #111;
+    min-width: 88px;
+    background: #fff;
+  }
+  .left img { width: 76px; height: 76px; display: block; image-rendering: pixelated; }
+  .dept-bar {
+    margin-top: 3px;
+    border-top: 1.5px solid #111;
+    width: 100%;
+    text-align: center;
+    padding-top: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #111;
+    letter-spacing: 0.5px;
+  }
+  .right { flex: 1; display: flex; flex-direction: column; }
+  .eq-name {
+    padding: 6px 8px 5px;
+    border-bottom: 1.5px solid #111;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.3;
+  }
+  .eq-id-wrap {
+    padding: 4px 8px;
+    border-bottom: 1.5px solid #111;
+  }
+  .eq-id-lbl { font-size: 9px; color: #555; }
+  .eq-id { font-size: 12px; font-weight: 700; color: #111; letter-spacing: 0.3px; }
+  .dates {
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .date-lbl { font-size: 8px; color: #555; }
+  .date-val { font-size: 10px; font-weight: 700; color: #111; }
+  @media print {
+    body { margin: 0; padding: 5mm; background: #fff; display: block; }
+    .sticker { width: auto; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="sticker">
+  <div class="left">
+    <img src="${qrDataURL}" alt="QR">
+    <div class="dept-bar">${dept || 'รพ.ยางชุมน้อย'}</div>
+  </div>
+  <div class="right">
+    <div class="eq-name">${e.name}</div>
+    <div class="eq-id-wrap">
+      <div class="eq-id-lbl">รหัสคุรุภัณฑ์</div>
+      <div class="eq-id">ID: ${e.code}</div>
+    </div>
+    <div class="dates">
+      <div>
+        <div class="date-lbl">รับ:</div>
+        <div class="date-val">${e.receiveDate || '-'}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="date-lbl">ประกัน:</div>
+        <div class="date-val">${e.warrantyEnd || '-'}</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>window.onload = function() {
+  document.fonts.ready.then(function() { window.print(); });
+};<\/script>
+</body></html>`);
+  w.document.close();
+}
+
+// legacy alias
+function printQRCard() { printQRSticker(); }
+
+function row(label, val) {
+  return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #e0e8f0;">
+    <span style="font-size:13px;color:#5a7080;">${label}</span>
+    <span style="font-size:13px;text-align:right;max-width:60%;">${val}</span>
+  </div>`;
+}
+
+// ===== NAVIGATION =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const titles = {
+    dashboard: ['ภาพรวมระบบเครื่องมือแพทย์', 'โรงพยาบาลยางชุมน้อย • ข้อมูล ณ วันนี้'],
+    equipment: ['ทะเบียนเครื่องมือแพทย์', 'จัดการข้อมูลเครื่องมือทั้งหมด'],
+    maintenance: ['การซ่อมแซมเครื่องมือแพทย์', 'ติดตามและจัดการงานซ่อมแซม'],
+    pm: ['การบำรุงรักษาเครื่องมือแพทย์', 'แผน PM และประวัติการบำรุงรักษา'],
+    calibration: ['สอบเทียบ/ตรวจสอบเครื่องมือแพทย์', 'ติดตามกำหนดการสอบเทียบ'],
+    borrow: ['ระบบยืม-คืนเครื่องมือแพทย์', 'จัดการการยืม-คืน'],
+    inventory: ['คลังวัสดุสิ้นเปลือง', 'จัดการวัสดุและอะไหล่'],
+    purchase: ['จัดซื้อ-จัดจ้าง', 'รายการจัดซื้อและสั่งซื้อ'],
+    reports: ['รายงานและสถิติ', 'สรุปผลการดำเนินงาน'],
+    settings: ['ตั้งค่าระบบ', 'ข้อมูลโรงพยาบาลและผู้ใช้งาน'],
+  };
+  const t = titles[id] || ['', ''];
+  document.getElementById('topbarTitle').textContent = t[0];
+  document.getElementById('topbarSub').textContent = t[1];
+  const navMap = { dashboard:0, equipment:1, maintenance:2, pm:3, calibration:4, borrow:5, inventory:7, purchase:8, reports:10, settings:11 };
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navMap[id] !== undefined) navItems[navMap[id]].classList.add('active');
+}
+
+function switchTab(el, targetId) {
+  const parent = el.closest('.page') || document.body;
+  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(targetId).classList.add('active');
+}
+
+// ===== MODALS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ===== ADD EQUIPMENT =====
+function addEquipment() {
+  const name = document.getElementById('newName').value.trim();
+  const code = document.getElementById('newCode').value.trim();
+  if (!name || !code) { alert('กรุณากรอกรหัสและชื่อเครื่องมือ'); return; }
+  const dept = document.getElementById('newDept').value;
+  if (dept === '-- เลือกแผนก --') { alert('กรุณาเลือกแผนก'); return; }
+
+  const receiveDateISO = document.getElementById('newReceiveDate').value;
+  const warrantyISO = document.getElementById('newWarrantyEnd').value;
+  const batteryISO = document.getElementById('newBatteryDate').value;
+
+  const newItem = {
+    code, name,
+    brand: document.getElementById('newBrand').value || '-',
+    model: document.getElementById('newModel').value || '-',
+    dept,
+    price: Number(document.getElementById('newPrice').value || 0).toLocaleString('th-TH'),
+    year: document.getElementById('newYear').value || (new Date().getFullYear() + 543),
+    status: document.getElementById('newStatus').value || 'พร้อมใช้งาน',
+    pm: '-',
+    manufacturer: document.getElementById('newManufacturer').value || '-',
+    country: document.getElementById('newCountry').value || '-',
+    supplier: document.getElementById('newSupplier').value || '-',
+    techPhone: document.getElementById('newTechPhone').value || '-',
+    receiveDate: isoToThaiDate(receiveDateISO),
+    warrantyEnd: isoToThaiDate(warrantyISO),
+    batteryDate: isoToThaiDate(batteryISO),
+    lifespan: '',  // คำนวณอัตโนมัติจาก receiveDate ไม่ต้องบันทึกค่าคงที่
+    serial: document.getElementById('newSerial').value || '-',
+    note: document.getElementById('newNote').value || '',
+  };
+
+  equipmentData.unshift(newItem);
+  renderEquipTable(equipmentData);
+  syncEquipToSheet(newItem);  // ← sync to Google Sheets
+  closeModal('addEquipModal');
+  showToast(`✅ เพิ่ม "${name}" เรียบร้อยแล้ว`);
+  ['newName','newCode','newBrand','newModel','newSerial','newManufacturer','newCountry',
+   'newSupplier','newTechPhone','newPrice','newYear','newWarrantyEnd',
+   'newBatteryDate','newReceiveDate','newNote'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  // reset lifespan display
+  const ld = document.getElementById('newLifespanDisplay');
+  if (ld) { ld.textContent = '— กรอกวันที่รับเครื่องก่อน —'; ld.style.color = 'var(--text3)'; ld.style.fontStyle = 'italic'; ld.style.fontWeight = '400'; }
+}
+
+// ===== REPAIR MODAL HELPERS =====
+function autoFillRepairEquip(code) {
+  const e = equipmentData.find(x => x.code === code);
+  if (!e) return;
+  document.getElementById('repairCodeDisp').value = e.code;
+  document.getElementById('repairDeptDisp').value = e.dept;
+}
+
+function calcDowntime() {
+  const start = document.getElementById('repairDowntimeStart')?.value;
+  const end = document.getElementById('repairDowntimeEnd')?.value;
+  const el = document.getElementById('downtimeDisplay');
+  if (!el) return;
+  if (start && end) {
+    const days = Math.round((new Date(end) - new Date(start)) / (1000*60*60*24));
+    if (days >= 0) {
+      el.textContent = `${days} วัน`;
+      el.style.color = days === 0 ? 'var(--success)' : days <= 3 ? 'var(--warning)' : 'var(--danger)';
+      el.style.background = '#FFF0E8';
+      el.style.borderColor = 'var(--warning)';
+    } else {
+      el.textContent = '⚠️ วันสิ้นสุดต้องหลังวันเริ่ม';
+      el.style.color = 'var(--danger)';
+    }
+  } else {
+    el.textContent = '— กรอกวันเริ่ม-สิ้นสุดก่อน —';
+    el.style.color = 'var(--text3)';
+    el.style.background = '#F4F8FC';
+    el.style.borderColor = 'var(--border)';
+  }
+}
+
+function openRepairModal() {
+  // populate equipment dropdown
+  const sel = document.getElementById('repairEquipCode');
+  if (sel) {
+    sel.innerHTML = '<option value="">-- เลือกเครื่องมือจากทะเบียน --</option>';
+    equipmentData.forEach(e => {
+      sel.innerHTML += `<option value="${e.code}">${e.code} – ${e.name} (${e.dept})</option>`;
+    });
+  }
+  // set today as default date
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById('repairDate');
+  if (dateEl && !dateEl.value) dateEl.value = today;
+  openModal('addRepairModal');
+}
+
+function submitRepair() {
+  const code = document.getElementById('repairEquipCode')?.value;
+  const symptom = document.getElementById('repairSymptom')?.value?.trim();
+  const by = document.getElementById('repairBy')?.value?.trim();
+  if (!code) { alert('กรุณาเลือกเครื่องมือ'); return; }
+  if (!symptom) { alert('กรุณาระบุอาการ/ปัญหาที่พบ'); return; }
+  if (!by) { alert('กรุณาระบุผู้แจ้งซ่อม'); return; }
+
+  const dateVal = document.getElementById('repairDate')?.value;
+  const dtStart = document.getElementById('repairDowntimeStart')?.value;
+  const dtEnd = document.getElementById('repairDowntimeEnd')?.value;
+  let downtimeDays = '-';
+  if (dtStart && dtEnd) {
+    const d = Math.round((new Date(dtEnd) - new Date(dtStart)) / (1000*60*60*24));
+    if (d >= 0) downtimeDays = d + ' วัน';
+  }
+  const cost = document.getElementById('repairCost')?.value;
+  const urgency = document.getElementById('repairUrgency')?.value || 'ปานกลาง';
+  const equip = equipmentData.find(e => e.code === code);
+  const thDate = isoToThaiDate(dateVal);
+
+  const repairRecord = {
+    id: 'R' + Date.now(),
+    equipCode: code, equipName: equip ? equip.name : code,
+    dept: equip ? equip.dept : '-',
+    repairDate: thDate,
+    downtimeStart: isoToThaiDate(dtStart) || '-',
+    downtimeEnd: isoToThaiDate(dtEnd) || '-',
+    downtimeDays,
+    symptom, repairType: document.getElementById('repairType')?.value || '-',
+    urgency, by,
+    cost: cost ? Number(cost).toLocaleString('th-TH') : '-',
+    status: 'รอดำเนินการ',
+    note: document.getElementById('repairNote')?.value || '',
+  };
+
+  // เพิ่มเข้า equipHistory
+  const hist = getHistory(code);
+  hist.repair.unshift({
+    id: repairRecord.id,
+    date: thDate,
+    detail: symptom,
+    by,
+    cost: repairRecord.cost,
+    status: 'รอดำเนินการ',
+    note: `Downtime: ${downtimeDays} | ${repairRecord.note}`,
+  });
+
+  // อัปเดต status เครื่องมือ
+  if (equip) {
+    const idx = equipmentData.indexOf(equip);
+    equipmentData[idx] = { ...equip, status: 'กำลังซ่อม' };
+    renderEquipTable(equipmentData);
+    syncEquipToSheet(equipmentData[idx]);  // sync status update
+  }
+
+  syncRepairToSheet(repairRecord);  // ← sync to Google Sheets
+
+  const badge = document.getElementById('repairBadge');
+  if (badge) badge.textContent = parseInt(badge.textContent || '0') + 1;
+
+  closeModal('addRepairModal');
+  showToast(`🆘 แจ้งซ่อม ${equip ? equip.name : code} เรียบร้อย — Downtime: ${downtimeDays}`);
+}
+
+// ===== PM MODAL HELPERS =====
+function autoFillPMEquip(code) {
+  const e = equipmentData.find(x => x.code === code);
+  if (!e) return;
+  document.getElementById('pmCodeDisp').value = e.code;
+  document.getElementById('pmDeptDisp').value = e.dept;
+}
+
+function openPMModal() {
+  const sel = document.getElementById('pmEquipCode');
+  if (sel) {
+    sel.innerHTML = '<option value="">-- เลือกเครื่องมือจากทะเบียน --</option>';
+    equipmentData.forEach(e => {
+      sel.innerHTML += `<option value="${e.code}">${e.code} – ${e.name} (${e.dept})</option>`;
+    });
+  }
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById('pmDate');
+  if (dateEl && !dateEl.value) dateEl.value = today;
+  openModal('addPMModal');
+}
+
+function submitPM() {
+  const code = document.getElementById('pmEquipCode')?.value;
+  const detail = document.getElementById('pmDetail')?.value?.trim();
+  const by = document.getElementById('pmBy')?.value?.trim();
+  if (!code) { alert('กรุณาเลือกเครื่องมือ'); return; }
+  if (!detail) { alert('กรุณาระบุรายละเอียด PM'); return; }
+  if (!by) { alert('กรุณาระบุผู้ดำเนินการ'); return; }
+
+  const dateVal = document.getElementById('pmDate')?.value;
+  const thDate = isoToThaiDate(dateVal);
+  const cost = document.getElementById('pmCost')?.value;
+  const note = document.getElementById('pmNote')?.value || '';
+  const equip = equipmentData.find(e => e.code === code);
+  const pmId = 'P' + Date.now();
+
+  const pmRecord = {
+    id: pmId,
+    equipCode: code, equipName: equip ? equip.name : code,
+    dept: equip ? equip.dept : '-',
+    pmDate: thDate,
+    pmFreq: document.getElementById('pmFreq')?.value || 'รายปี',
+    by, detail,
+    cost: cost ? Number(cost).toLocaleString('th-TH') : '0',
+    result: document.getElementById('pmResult')?.value || 'ผ่าน',
+    note,
+  };
+
+  const hist = getHistory(code);
+  hist.pm.unshift({
+    id: pmId, date: thDate, detail, by,
+    note: (cost ? `ค่าใช้จ่าย: ${pmRecord.cost} บาท` : '') + (note ? ` | ${note}` : ''),
+  });
+
+  syncPMToSheet(pmRecord);  // ← sync to Google Sheets
+  closeModal('addPMModal');
+  if (document.getElementById('viewEquipModal')?.classList.contains('open')) {
+    renderHistoryPM(code);
+  }
+  showToast(`✅ บันทึก PM ${equip ? equip.name : code} เรียบร้อยแล้ว`);
+}
+
+// ===== HISTORY DATA STORE =====
+// equipHistory[code] = { repair:[], pm:[], calib:[], borrow:[] }
+const equipHistory = {};
+
+function getHistory(code) {
+  if (!equipHistory[code]) equipHistory[code] = { repair:[], pm:[], calib:[], borrow:[] };
+  return equipHistory[code];
+}
+
+// Seed sample history for demo equipment
+(function seedHistory() {
+  const h = getHistory('EQ-0001');
+  h.repair = [
+    { id:'R001', date:'15/03/2566', detail:'เปลี่ยน valve exhaust ชำรุด', by:'สมชาย ใจดี', cost:'4,500', status:'เสร็จสิ้น', note:'' },
+    { id:'R002', date:'20/10/2567', detail:'เซ็นเซอร์ flow ผิดพลาด ค่าคลาดเคลื่อน', by:'บ.เมดทรอนิค', cost:'12,000', status:'เสร็จสิ้น', note:'ส่งซ่อมภายนอก 7 วัน' },
+  ];
+  h.pm = [
+    { id:'P001', date:'15/03/2565', detail:'PM ประจำปี ครั้งที่ 1 เปลี่ยนฟิลเตอร์+น้ำมัน', by:'สมชาย ใจดี', note:'ผลปกติ' },
+    { id:'P002', date:'15/03/2566', detail:'PM ประจำปี ครั้งที่ 2 ทำความสะอาดระบบ', by:'สมชาย ใจดี', note:'ผลปกติ' },
+    { id:'P003', date:'15/03/2567', detail:'PM ประจำปี ครั้งที่ 3 เปลี่ยน battery backup', by:'บ.เมดทรอนิค', note:'' },
+  ];
+  h.calib = [
+    { id:'C001', date:'15/03/2565', nextDate:'15/03/2566', by:'NIMT', result:'ผ่าน', note:'' },
+    { id:'C002', date:'15/03/2566', nextDate:'15/03/2567', by:'NIMT', result:'ผ่าน', note:'' },
+    { id:'C003', date:'10/04/2567', nextDate:'10/04/2568', by:'บ.เมดทรอนิค', result:'ผ่าน (มีเงื่อนไข)', note:'Tidal volume +2% ยังอยู่ในเกณฑ์' },
+  ];
+  h.borrow = [
+    { id:'B001', dateOut:'01/08/2566', dateIn:'05/08/2566', borrower:'น.ส.อรทัย', dept:'ER (ห้องฉุกเฉิน)', reason:'ผู้ป่วยวิกฤต', status:'คืนแล้ว', condition:'ปกติ' },
+    { id:'B002', dateOut:'20/01/2568', dateIn:'-', borrower:'นพ.วิชัย', dept:'IPD (ผู้ป่วยใน)', reason:'ใช้งานชั่วคราว', status:'ยังไม่คืน', condition:'-' },
+  ];
+
+  const h2 = getHistory('EQ-0007');
+  h2.repair = [{ id:'R001', date:'10/05/2566', detail:'ระบบ sampling ตัน ทำความสะอาด', by:'บ.ซีเมนส์เฮลธ์', cost:'3,200', status:'เสร็จสิ้น', note:'' }];
+  h2.pm = [
+    { id:'P001', date:'01/09/2566', detail:'PM ประจำปี เปลี่ยน reagent lines', by:'บ.ซีเมนส์เฮลธ์', note:'ผ่าน' },
+    { id:'P002', date:'01/09/2567', detail:'PM ประจำปี ครั้งที่ 2', by:'บ.ซีเมนส์เฮลธ์', note:'ผ่าน' },
+  ];
+  h2.calib = [{ id:'C001', date:'15/11/2567', nextDate:'15/11/2568', by:'บ.ซีเมนส์เฮลธ์', result:'ผ่าน', note:'' }];
+  h2.borrow = [];
+})();
+
+// ===== TAB SWITCHER =====
+function switchVeqTab(el, targetId) {
+  document.querySelectorAll('.veq-tab').forEach(t => {
+    t.style.color = 'var(--text3)';
+    t.style.borderBottomColor = 'transparent';
+  });
+  document.querySelectorAll('.veq-content').forEach(c => c.style.display = 'none');
+  el.style.color = 'var(--primary)';
+  el.style.borderBottomColor = 'var(--primary)';
+  document.getElementById(targetId).style.display = 'block';
+}
+
+// ===== VIEW EQUIPMENT DETAIL =====
+function viewEquipDetail(code) {
+  const e = equipmentData.find(x => x.code === code);
+  if (!e) return;
+
+  // reset tabs to first
+  document.querySelectorAll('.veq-tab').forEach((t,i) => {
+    t.style.color = i===0 ? 'var(--primary)' : 'var(--text3)';
+    t.style.borderBottomColor = i===0 ? 'var(--primary)' : 'transparent';
+  });
+  document.querySelectorAll('.veq-content').forEach((c,i) => c.style.display = i===0 ? 'block' : 'none');
+
+  const lifeAuto = e.receiveDate && e.receiveDate !== '-' ? calcLifespan(e.receiveDate) : '-';
+  const statusBg = statusBgMap[e.status] || '#6c757d';
+
+  document.getElementById('viewEquipTitle').textContent = e.name;
+  document.getElementById('viewEquipSub').textContent = `${e.code} • ${e.dept}`;
+
+  document.getElementById('viewEquipStatusBar').innerHTML = `
+    <span style="background:${statusBg};color:#fff;padding:5px 18px;border-radius:20px;font-size:13px;font-weight:700;">${e.status}</span>
+    <span style="font-size:12px;color:var(--text3);">⏱️ อายุ: <strong style="color:var(--text);">${lifeAuto}</strong></span>
+    <span style="font-size:12px;color:var(--text3);">S/N: <strong style="color:var(--text);">${e.serial || '-'}</strong></span>
+    <span style="font-size:12px;color:var(--text3);">ยี่ห้อ: <strong style="color:var(--text);">${e.brand} ${e.model}</strong></span>
+  `;
+
+  // Info tab
+  const fields = [
+    ['🏭 ผู้ผลิต', e.manufacturer || '-'],
+    ['🌐 ประเทศผู้ผลิต', e.country || '-'],
+    ['🏪 ผู้จำหน่าย', e.supplier || '-'],
+    ['📞 เบอร์ช่าง', e.techPhone || '-'],
+    ['💰 ราคา', e.price ? e.price + ' บาท' : '-'],
+    ['📅 วันที่รับเครื่อง', e.receiveDate || '-'],
+    ['🛡️ วันหมดประกัน', e.warrantyEnd || '-'],
+    ['🔋 เปลี่ยนแบตล่าสุด', e.batteryDate || '-'],
+    ['📆 ความถี่ PM', e.pmFreq || 'รายปี'],
+    ['🏷️ แหล่งงบประมาณ', e.source || '-'],
+  ];
+  document.getElementById('viewEquipBody').innerHTML =
+    fields.map(([label, val]) => `
+      <div style="padding:10px 16px;border-bottom:1px solid #EDF1F5;border-right:1px solid #EDF1F5;">
+        <div style="font-size:11px;color:var(--text3);font-weight:600;margin-bottom:3px;">${label}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);">${val}</div>
+      </div>`).join('') +
+    (e.note ? `<div style="grid-column:1/-1;padding:10px 16px;background:#FFF8E8;border-top:1px solid #F0E0A0;">
+      <div style="font-size:11px;color:var(--text3);font-weight:600;margin-bottom:3px;">📝 หมายเหตุ</div>
+      <div style="font-size:13px;color:var(--text);">${e.note}</div></div>` : '');
+
+  // History tabs
+  renderHistoryRepair(code);
+  renderHistoryPM(code);
+  renderHistoryCalib(code);
+  renderHistoryBorrow(code);
+
+  document.getElementById('viewEquipQRBtn').onclick = () => { closeModal('viewEquipModal'); showQR(code); };
+  document.getElementById('viewEquipEditBtn').onclick = () => { closeModal('viewEquipModal'); editEquip(code); };
+  openModal('viewEquipModal');
+}
+
+// ===== HISTORY RENDERERS =====
+function histEmpty(msg) {
+  return `<div style="text-align:center;padding:32px 16px;color:var(--text3);">
+    <div style="font-size:36px;margin-bottom:8px;">📭</div>
+    <div style="font-size:13px;font-weight:600;">${msg}</div>
+    <div style="font-size:12px;margin-top:4px;">กดปุ่ม ➕ เพื่อเพิ่มรายการ</div>
+  </div>`;
+}
+
+function histRow(cols, colWidths) {
+  return `<div style="display:grid;grid-template-columns:${colWidths};gap:0;border-bottom:1px solid #EDF1F5;transition:background 0.15s;"
+    onmouseover="this.style.background='#F6F9FC'" onmouseout="this.style.background=''">${cols}</div>`;
+}
+
+function histCell(content, style='') {
+  return `<div style="padding:9px 12px;font-size:12.5px;${style}">${content}</div>`;
+}
+
+function histHeader(cols, colWidths) {
+  return `<div style="display:grid;grid-template-columns:${colWidths};background:#F4F7FA;border-bottom:1.5px solid var(--border);">
+    ${cols.map(c=>`<div style="padding:8px 12px;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;">${c}</div>`).join('')}
+  </div>`;
+}
+
+// -- ประวัติซ่อม --
+function renderHistoryRepair(code) {
+  const hist = getHistory(code).repair;
+  const el = document.getElementById('repairHistBody');
+  document.getElementById('repairHistCount').textContent = `ประวัติการซ่อมทั้งหมด ${hist.length} ครั้ง`;
+  if (!hist.length) { el.innerHTML = histEmpty('ยังไม่มีประวัติการซ่อม'); return; }
+  const cols = ['วันที่','รายละเอียด','ดำเนินการโดย','ค่าใช้จ่าย','สถานะ'];
+  const widths = '100px 1fr 130px 90px 90px';
+  el.innerHTML = `<div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+    ${histHeader(cols, widths)}
+    ${hist.map(r => histRow([
+      histCell(`<span style="font-size:11px;">${r.date}</span>`),
+      histCell(`<div style="font-weight:600;">${r.detail}</div>${r.note?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">${r.note}</div>`:''}`),
+      histCell(r.by, 'color:var(--text2);'),
+      histCell(r.cost ? r.cost+' บ.' : '-', 'color:var(--danger);font-weight:600;'),
+      histCell(`<span class="badge ${r.status==='เสร็จสิ้น'?'badge-success':'badge-warning'}">${r.status}</span>`),
+    ], widths)).join('')}
+  </div>`;
+}
+
+// -- ประวัติบำรุงรักษา PM --
+function renderHistoryPM(code) {
+  const hist = getHistory(code).pm;
+  const el = document.getElementById('pmHistBody');
+  document.getElementById('pmHistCount').textContent = `ประวัติบำรุงรักษาทั้งหมด ${hist.length} ครั้ง`;
+  if (!hist.length) { el.innerHTML = histEmpty('ยังไม่มีประวัติบำรุงรักษา'); return; }
+  const cols = ['วันที่','รายละเอียด PM','ดำเนินการโดย','หมายเหตุ'];
+  const widths = '100px 1fr 140px 140px';
+  el.innerHTML = `<div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+    ${histHeader(cols, widths)}
+    ${hist.map(r => histRow([
+      histCell(`<span style="font-size:11px;">${r.date}</span>`),
+      histCell(`<div style="font-weight:600;">${r.detail}</div>`),
+      histCell(r.by, 'color:var(--text2);'),
+      histCell(r.note || '-', 'color:var(--text3);'),
+    ], widths)).join('')}
+  </div>`;
+}
+
+// -- ประวัติ Calibrate --
+function renderHistoryCalib(code) {
+  const hist = getHistory(code).calib;
+  const el = document.getElementById('calibHistBody');
+  document.getElementById('calibHistCount').textContent = `ประวัติสอบเทียบทั้งหมด ${hist.length} ครั้ง`;
+  if (!hist.length) { el.innerHTML = histEmpty('ยังไม่มีประวัติสอบเทียบ'); return; }
+
+  const cols = ['วันสอบเทียบ','ครบกำหนด','ดำเนินการโดย','ผลลัพธ์','เอกสาร','หมายเหตุ'];
+  const widths = '100px 100px 140px 120px 80px 1fr';
+  el.innerHTML = `
+    <div style="background:#EBF5FF;border:1px solid #B5D4F4;border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;font-size:12px;color:#165A94;display:flex;align-items:center;gap:8px;">
+      🔗 <span>ข้อมูลนี้เชื่อมกับ <strong>เมนูทะเบียนสอบเทียบ</strong> — บันทึกที่ไหนก็อัปเดตทั้งสองที่</span>
+      <button onclick="closeModal('viewEquipModal');showPage('calibration')" style="margin-left:auto;background:var(--primary);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:600;">⚖️ ไปหน้าทะเบียน</button>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+      ${histHeader(cols, widths)}
+      ${hist.map(r => {
+        const badge = r.result==='ผ่าน' ? 'badge-success' : r.result.includes('เงื่อนไข') ? 'badge-warning' : 'badge-danger';
+        // หา calibData record เพื่อเช็คไฟล์
+        const calRec = calibData.find(c => c.id === r.id);
+        const hasFiles = calRec && calRec.files && calRec.files.length > 0;
+        const fileBtn = hasFiles
+          ? `<button onclick="viewCalibDoc('${r.id}')" style="background:var(--primary);color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;">📄 ${calRec.files.length}</button>`
+          : `<span style="color:var(--text3);font-size:11px;">—</span>`;
+        return histRow([
+          histCell(`<span style="font-size:11px;">${r.date}</span>`),
+          histCell(`<span style="font-size:11px;color:var(--text2);">${r.nextDate}</span>`),
+          histCell(r.by, 'color:var(--text2);'),
+          histCell(`<span class="badge ${badge}">${r.result}</span>`),
+          histCell(fileBtn),
+          histCell(r.note || '-', 'color:var(--text3);font-size:11px;'),
+        ], widths);
+      }).join('')}
+    </div>`;
+}
+
+// -- ประวัติยืม-คืน --
+function renderHistoryBorrow(code) {
+  const hist = getHistory(code).borrow;
+  const el = document.getElementById('borrowHistBody');
+  document.getElementById('borrowHistCount').textContent = `ประวัติยืม-คืนทั้งหมด ${hist.length} ครั้ง`;
+  if (!hist.length) { el.innerHTML = histEmpty('ยังไม่มีประวัติยืม-คืน'); return; }
+  const cols = ['วันยืม','วันคืน','ผู้ยืม','แผนก','วัตถุประสงค์','สถานะ'];
+  const widths = '90px 90px 110px 110px 1fr 90px';
+  el.innerHTML = `<div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+    ${histHeader(cols, widths)}
+    ${hist.map(r => {
+      const badge = r.status==='คืนแล้ว' ? 'badge-success' : 'badge-warning';
+      return histRow([
+        histCell(`<span style="font-size:11px;">${r.dateOut}</span>`),
+        histCell(`<span style="font-size:11px;${r.dateIn==='-'?'color:var(--warning);font-weight:700;':''}">${r.dateIn}</span>`),
+        histCell(r.borrower, 'font-weight:600;'),
+        histCell(r.dept, 'font-size:11px;color:var(--text2);'),
+        histCell(r.reason || '-', 'color:var(--text3);font-size:11px;'),
+        histCell(`<span class="badge ${badge}">${r.status}</span>`),
+      ], widths);
+    }).join('')}
+  </div>`;
+}
+
+// ===== ADD HISTORY FROM VIEW =====
+let _currentViewCode = '';
+
+function addRepairHistFromView() {
+  _currentViewCode = document.getElementById('viewEquipSub').textContent.split(' • ')[0];
+  document.getElementById('addHistType').value = 'repair';
+  document.getElementById('addHistEquipCode').value = _currentViewCode;
+  document.getElementById('addHistIcon').textContent = '🔧';
+  document.getElementById('addHistTitle').textContent = 'บันทึกประวัติการซ่อม';
+  document.getElementById('addHistHeader').style.background = '';
+  document.getElementById('addHistFormBody').innerHTML = `
+    <div class="form-group"><label>วันที่ซ่อม *</label><input type="date" id="hi_date"></div>
+    <div class="form-group"><label>ค่าใช้จ่าย (บาท)</label><input type="number" id="hi_cost" placeholder="0"></div>
+    <div class="form-group full"><label>รายละเอียดการซ่อม *</label><textarea id="hi_detail" placeholder="อธิบายอาการและสิ่งที่ดำเนินการ..."></textarea></div>
+    <div class="form-group"><label>ดำเนินการโดย</label><input id="hi_by" placeholder="ชื่อช่าง / บริษัท"></div>
+    <div class="form-group"><label>สถานะ</label>
+      <select id="hi_status"><option>เสร็จสิ้น</option><option>กำลังดำเนินการ</option><option>รอชิ้นส่วน</option></select>
+    </div>
+    <div class="form-group full"><label>หมายเหตุ</label><textarea id="hi_note" placeholder="รายละเอียดเพิ่มเติม..."></textarea></div>`;
+  openModal('addHistModal');
+}
+
+function addPMHistFromView() {
+  _currentViewCode = document.getElementById('viewEquipSub').textContent.split(' • ')[0];
+  // populate PM modal's dropdown and pre-select the equipment
+  const sel = document.getElementById('pmEquipCode');
+  if (sel) {
+    sel.innerHTML = '<option value="">-- เลือกเครื่องมือจากทะเบียน --</option>';
+    equipmentData.forEach(e => {
+      sel.innerHTML += `<option value="${e.code}"${e.code===_currentViewCode?' selected':''}>${e.code} – ${e.name} (${e.dept})</option>`;
+    });
+    autoFillPMEquip(_currentViewCode);
+  }
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById('pmDate');
+  if (dateEl) dateEl.value = today;
+  openModal('addPMModal');
+}
+
+function addCalibHistFromView() {
+  _currentViewCode = document.getElementById('viewEquipSub').textContent.split(' • ')[0];
+  document.getElementById('addHistType').value = 'calib';
+  document.getElementById('addHistEquipCode').value = _currentViewCode;
+  document.getElementById('addHistIcon').textContent = '⚖️';
+  document.getElementById('addHistTitle').textContent = 'บันทึกการสอบเทียบ (Calibrate)';
+  document.getElementById('addHistFormBody').innerHTML = `
+    <div class="form-group"><label>วันที่สอบเทียบ *</label><input type="date" id="hi_date"></div>
+    <div class="form-group"><label>วันครบกำหนดถัดไป *</label><input type="date" id="hi_nextdate"></div>
+    <div class="form-group"><label>สอบเทียบโดย *</label><input id="hi_by" placeholder="NIMT / บริษัท / ช่างภายใน"></div>
+    <div class="form-group"><label>ผลการสอบเทียบ</label>
+      <select id="hi_status"><option>ผ่าน</option><option>ผ่าน (มีเงื่อนไข)</option><option>ไม่ผ่าน</option></select>
+    </div>
+    <div class="form-group full"><label>หมายเหตุ</label><textarea id="hi_note" placeholder="ค่าที่วัดได้ หรือเงื่อนไขพิเศษ..."></textarea></div>`;
+  openModal('addHistModal');
+}
+
+function addBorrowHistFromView() {
+  _currentViewCode = document.getElementById('viewEquipSub').textContent.split(' • ')[0];
+  document.getElementById('addHistType').value = 'borrow';
+  document.getElementById('addHistEquipCode').value = _currentViewCode;
+  document.getElementById('addHistIcon').textContent = '📤';
+  document.getElementById('addHistTitle').textContent = 'บันทึกการยืมเครื่องมือ';
+  document.getElementById('addHistFormBody').innerHTML = `
+    <div class="form-group"><label>วันที่ยืม *</label><input type="date" id="hi_date"></div>
+    <div class="form-group"><label>กำหนดวันคืน</label><input type="date" id="hi_nextdate"></div>
+    <div class="form-group"><label>ผู้ยืม *</label><input id="hi_by" placeholder="ชื่อผู้ยืม"></div>
+    <div class="form-group"><label>แผนกที่ยืม</label>
+      <select id="hi_dept"><option>ER (ห้องฉุกเฉิน)</option><option>IPD (ผู้ป่วยใน)</option><option>LR (ห้องคลอด)</option>
+      <option>OPD (ผู้ป่วยนอก)</option><option>NCD</option><option>PCU</option><option>LAB (ห้องปฏิบัติการ)</option>
+      <option>ห้องยา (เภสัชกรรม)</option><option>ทันตกรรม</option><option>งานคร.</option>
+      <option>กายภาพบำบัด</option><option>แผนไทย</option><option>IT</option><option>ส่วนกลาง</option></select>
+    </div>
+    <div class="form-group full"><label>วัตถุประสงค์</label><textarea id="hi_note" placeholder="เหตุผลที่ยืม..."></textarea></div>`;
+  openModal('addHistModal');
+}
+
+function saveHistEntry() {
+  const type = document.getElementById('addHistType').value;
+  const code = document.getElementById('addHistEquipCode').value;
+  const dateVal = document.getElementById('hi_date')?.value;
+  const byVal = document.getElementById('hi_by')?.value?.trim();
+  const detailVal = document.getElementById('hi_detail')?.value?.trim();
+  const noteVal = document.getElementById('hi_note')?.value?.trim() || '';
+
+  if (!dateVal) { alert('กรุณาระบุวันที่'); return; }
+
+  const hist = getHistory(code);
+  const thDate = isoToThaiDate(dateVal);
+  const nextRaw = document.getElementById('hi_nextdate')?.value;
+  const nextDate = nextRaw ? isoToThaiDate(nextRaw) : '-';
+  const newId = type.toUpperCase() + Date.now();
+
+  if (type === 'repair') {
+    if (!detailVal) { alert('กรุณาระบุรายละเอียดการซ่อม'); return; }
+    const cost = document.getElementById('hi_cost')?.value;
+    hist.repair.unshift({ id:newId, date:thDate, detail:detailVal, by:byVal||'-',
+      cost: cost ? Number(cost).toLocaleString('th-TH') : '-',
+      status: document.getElementById('hi_status')?.value || 'เสร็จสิ้น', note:noteVal });
+    renderHistoryRepair(code);
+  } else if (type === 'pm') {
+    if (!detailVal) { alert('กรุณาระบุรายละเอียด PM'); return; }
+    hist.pm.unshift({ id:newId, date:thDate, detail:detailVal, by:byVal||'-', note:noteVal });
+    renderHistoryPM(code);
+  } else if (type === 'calib') {
+    if (!byVal) { alert('กรุณาระบุผู้สอบเทียบ'); return; }
+    if (!document.getElementById('hi_nextdate')?.value) { alert('กรุณาระบุวันครบกำหนดถัดไป'); return; }
+    const result = document.getElementById('hi_status')?.value || 'ผ่าน';
+    const calibEntry = { id:newId, date:thDate, nextDate, by:byVal, result, note:noteVal };
+    hist.calib.unshift(calibEntry);
+    renderHistoryCalib(code);
+
+    // ── sync ไปยัง calibData (ทะเบียนสอบเทียบ) ด้วย ──
+    const equip = equipmentData.find(e => e.code === code);
+    calibData.unshift({
+      id: newId,
+      equipCode: code,
+      equipName: equip ? equip.name : code,
+      dept: equip ? equip.dept : '-',
+      calibDate: thDate,
+      nextDate,
+      by: byVal,
+      result,
+      note: noteVal,
+      files: [],
+    });
+    renderCalibTable(calibData);
+    syncCalibToSheet(calibData[0]);  // ← sync to Google Sheets
+    if (!byVal) { alert('กรุณาระบุชื่อผู้ยืม'); return; }
+    const dept = document.getElementById('hi_dept')?.value || '-';
+    hist.borrow.unshift({ id:newId, dateOut:thDate, dateIn: nextDate === '-' ? '-' : nextDate,
+      borrower:byVal, dept, reason:noteVal, status:'ยังไม่คืน', condition:'-' });
+    renderHistoryBorrow(code);
+    const equipB = equipmentData.find(e => e.code === code);
+    syncBorrowToSheet({  // ← sync to Google Sheets
+      id: newId, equipCode: code, equipName: equipB ? equipB.name : code,
+      dept: equipB ? equipB.dept : '-', dateOut: thDate,
+      dateIn: nextDate === '-' ? '' : nextDate,
+      borrower: byVal, borrowDept: dept, reason: noteVal,
+      status: 'ยังไม่คืน', condition: '-', note: '',
+    });
+  }
+
+  closeModal('addHistModal');
+  showToast(`✅ บันทึกประวัติเรียบร้อยแล้ว`);
+}
+
+// ===== EDIT EQUIPMENT =====
+function editEquip(code) {
+  const e = equipmentData.find(x => x.code === code);
+  if (!e) return;
+
+  // helper: Thai date dd/mm/yyyy(BE) → ISO YYYY-MM-DD for <input type="date">
+  const thaiToISO = (td) => {
+    if (!td || td === '-') return '';
+    const p = td.split('/');
+    if (p.length !== 3) return '';
+    const ce = parseInt(p[2]) > 2400 ? parseInt(p[2]) - 543 : parseInt(p[2]);
+    return `${ce}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+  };
+
+  document.getElementById('editEquipTitle').textContent = `แก้ไข: ${e.name}`;
+  document.getElementById('editCode').value = e.code;
+  document.getElementById('editCodeDisp').value = e.code;
+  document.getElementById('editName').value = e.name;
+  document.getElementById('editDept').value = e.dept;
+  document.getElementById('editBrand').value = e.brand || '';
+  document.getElementById('editModel').value = e.model || '';
+  document.getElementById('editSerial').value = e.serial || '';
+  document.getElementById('editManufacturer').value = e.manufacturer || '';
+  document.getElementById('editCountry').value = e.country || '';
+  document.getElementById('editSupplier').value = e.supplier || '';
+  document.getElementById('editTechPhone').value = e.techPhone || '';
+  document.getElementById('editPrice').value = (e.price || '').replace(/,/g, '');
+  document.getElementById('editYear').value = e.year || '';
+  document.getElementById('editReceiveDate').value = thaiToISO(e.receiveDate);
+  document.getElementById('editWarrantyEnd').value = thaiToISO(e.warrantyEnd);
+  document.getElementById('editBatteryDate').value = thaiToISO(e.batteryDate);
+  // lifespan คำนวณอัตโนมัติจาก receiveDate — ไม่ต้อง pre-fill
+  updateEditLifespanDisplay(thaiToISO(e.receiveDate));
+  document.getElementById('editStatus').value = e.status || 'พร้อมใช้งาน';
+  document.getElementById('editNote').value = e.note || '';
+  if (document.getElementById('editPMFreq')) document.getElementById('editPMFreq').value = e.pmFreq || 'รายปี';
+
+  openModal('editEquipModal');
+}
+
+function saveEditEquip() {
+  const code = document.getElementById('editCode').value;
+  const idx = equipmentData.findIndex(e => e.code === code);
+  if (idx === -1) { alert('ไม่พบข้อมูลเครื่องมือ'); return; }
+  const name = document.getElementById('editName').value.trim();
+  if (!name) { alert('กรุณากรอกชื่อเครื่องมือ'); return; }
+
+  const receiveDateISO = document.getElementById('editReceiveDate').value;
+  const warrantyISO = document.getElementById('editWarrantyEnd').value;
+  const batteryISO = document.getElementById('editBatteryDate').value;
+  const rawPrice = document.getElementById('editPrice').value;
+
+  equipmentData[idx] = {
+    ...equipmentData[idx],
+    name,
+    dept: document.getElementById('editDept').value,
+    brand: document.getElementById('editBrand').value || '-',
+    model: document.getElementById('editModel').value || '-',
+    serial: document.getElementById('editSerial').value || '-',
+    manufacturer: document.getElementById('editManufacturer').value || '-',
+    country: document.getElementById('editCountry').value || '-',
+    supplier: document.getElementById('editSupplier').value || '-',
+    techPhone: document.getElementById('editTechPhone').value || '-',
+    price: rawPrice ? Number(rawPrice).toLocaleString('th-TH') : equipmentData[idx].price,
+    year: document.getElementById('editYear').value || equipmentData[idx].year,
+    receiveDate: receiveDateISO ? isoToThaiDate(receiveDateISO) : equipmentData[idx].receiveDate,
+    warrantyEnd: warrantyISO ? isoToThaiDate(warrantyISO) : equipmentData[idx].warrantyEnd,
+    batteryDate: batteryISO ? isoToThaiDate(batteryISO) : equipmentData[idx].batteryDate,
+    lifespan: '',  // คำนวณอัตโนมัติ ไม่บันทึกค่าคงที่
+    status: document.getElementById('editStatus').value,
+    pmFreq: document.getElementById('editPMFreq') ? document.getElementById('editPMFreq').value : equipmentData[idx].pmFreq,
+    note: document.getElementById('editNote').value,
+  };
+
+  renderEquipTable(equipmentData);
+  syncEquipToSheet(equipmentData[idx]);  // ← sync to Google Sheets
+  closeModal('editEquipModal');
+  showToast(`✅ บันทึกการแก้ไข "${name}" เรียบร้อยแล้ว`);
+}
+
+function deleteEquip(code) {
+  if (confirm('ต้องการลบ ' + code + ' ออกจากระบบ?')) {
+    const idx = equipmentData.findIndex(e => e.code === code);
+    if (idx > -1) { equipmentData.splice(idx, 1); renderEquipTable(equipmentData); }
+    syncDeleteEquipToSheet(code);  // ← sync to Google Sheets
+    showToast('ลบเครื่องมือ ' + code + ' แล้ว');
+  }
+}
+
+function exportCSV() {
+  // Header ครบทุก field ตามที่กรอกในฟอร์ม
+  const header = [
+    'รหัสเครื่องมือ',
+    'ชื่อเครื่องมือ',
+    'ยี่ห้อ (Brand)',
+    'รุ่น (Model)',
+    'Serial Number',
+    'แผนก',
+    'ผู้ผลิต (Manufacturer)',
+    'ประเทศผู้ผลิต',
+    'ผู้จำหน่าย (Supplier)',
+    'เบอร์โทรช่าง',
+    'ราคา (บาท)',
+    'ปีที่ซื้อ (พ.ศ.)',
+    'แหล่งงบประมาณ',
+    'วันที่รับเครื่อง',
+    'วันหมดประกัน',
+    'วันเปลี่ยนแบตล่าสุด',
+    'ความถี่ PM',
+    'อายุการใช้งาน',
+    'สถานะปัจจุบัน',
+    'หมายเหตุ',
+  ];
+
+  const rows = equipmentData.map(e => {
+    // คำนวณอายุใช้งานอัตโนมัติ
+    const lifeAuto = e.receiveDate && e.receiveDate !== '-'
+      ? calcLifespan(e.receiveDate)
+      : (e.lifespan && e.lifespan !== '-' ? e.lifespan + ' ปี' : '-');
+
+    // escape commas/quotes สำหรับ CSV
+    const esc = (v) => {
+      const s = String(v || '-').replace(/"/g, '""');
+      return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s}"` : s;
+    };
+
+    return [
+      esc(e.code),
+      esc(e.name),
+      esc(e.brand),
+      esc(e.model),
+      esc(e.serial),
+      esc(e.dept),
+      esc(e.manufacturer),
+      esc(e.country),
+      esc(e.supplier),
+      esc(e.techPhone),
+      esc(e.price),
+      esc(e.year),
+      esc(e.source),
+      esc(e.receiveDate),
+      esc(e.warrantyEnd),
+      esc(e.batteryDate),
+      esc(e.pmFreq || 'รายปี'),
+      esc(lifeAuto),
+      esc(e.status),
+      esc(e.note),
+    ].join(',');
+  });
+
+  const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'equipment_yangchumnoi_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast(`📥 Export ${equipmentData.length} รายการ ครบทุก field เรียบร้อย`);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.style.transform = 'translateY(0)'; t.style.opacity = '1';
+  setTimeout(() => { t.style.transform = 'translateY(80px)'; t.style.opacity = '0'; }, 3000);
+}
+
+
+// ===== CALIBRATION SYSTEM =====
+let calibData = [
+  { id:'CAL-001', equipCode:'EQ-0005', equipName:'Autoclave 134°C (CSR-01)', dept:'ส่วนกลาง',
+    calibDate:'02/06/2567', nextDate:'02/06/2568', by:'NIMT / ภายนอก', result:'ผ่าน', note:'ผลการทดสอบผ่านมาตรฐาน ISO 17025', files:[] },
+  { id:'CAL-002', equipCode:'EQ-0007', equipName:'CBC Analyzer Sysmex XN-550', dept:'LAB (ห้องปฏิบัติการ)',
+    calibDate:'15/11/2567', nextDate:'15/11/2568', by:'บริษัท Sysmex Thailand', result:'ผ่าน', note:'', files:[] },
+  { id:'CAL-003', equipCode:'EQ-0002', equipName:'Vital Signs Monitor Mindray', dept:'ER (ห้องฉุกเฉิน)',
+    calibDate:'10/06/2567', nextDate:'10/06/2568', by:'บริษัทตัวแทน', result:'ผ่าน (มีเงื่อนไข)', note:'BP module ค่าคลาดเคลื่อนเล็กน้อย แนะนำตรวจซ้ำใน 6 เดือน', files:[] },
+  { id:'CAL-004', equipCode:'EQ-0004', equipName:'EKG Machine 12-Lead', dept:'OPD (ผู้ป่วยนอก)',
+    calibDate:'05/06/2567', nextDate:'05/06/2568', by:'ช่างภายใน', result:'ผ่าน', note:'', files:[] },
+  { id:'CAL-005', equipCode:'EQ-0008', equipName:'Bilirubin Meter APEL BR-502', dept:'LAB (ห้องปฏิบัติการ)',
+    calibDate:'20/01/2568', nextDate:'20/01/2569', by:'บ.ไบโอเชน จำกัด', result:'ผ่าน', note:'', files:[] },
+];
+let calibFilesTemp = []; // temp storage before save
+
+function getCalibStatus(nextDateStr) {
+  const iso = thaiDateToISO(nextDateStr);
+  if (!iso) return 'unknown';
+  const next = new Date(iso);
+  const now = new Date();
+  const diff = (next - now) / (1000 * 60 * 60 * 24);
+  if (diff < 0) return 'over';
+  if (diff <= 30) return 'warn';
+  return 'pass';
+}
+
+function calibStatusBadge(st, result) {
+  if (st === 'over') return '<span class="badge badge-danger"><span class="badge-dot"></span>เกินกำหนด</span>';
+  if (st === 'warn') return '<span class="badge badge-warning"><span class="badge-dot"></span>ใกล้ครบกำหนด</span>';
+  if (result === 'ไม่ผ่าน') return '<span class="badge badge-danger"><span class="badge-dot"></span>ไม่ผ่าน</span>';
+  if (result === 'ผ่าน (มีเงื่อนไข)') return '<span class="badge badge-warning"><span class="badge-dot"></span>ผ่าน (มีเงื่อนไข)</span>';
+  return '<span class="badge badge-success"><span class="badge-dot"></span>ผ่าน</span>';
+}
+
+function nextDateColor(st) {
+  if (st === 'over') return 'color:var(--danger);font-weight:700;';
+  if (st === 'warn') return 'color:var(--warning);font-weight:700;';
+  return '';
+}
+
+function renderCalibTable(data) {
+  const tbody = document.getElementById('calibBody');
+  if (!tbody) return;
+  tbody.innerHTML = data.map(c => {
+    const st = getCalibStatus(c.nextDate);
+    const hasFiles = c.files && c.files.length > 0;
+    const fileBtn = hasFiles
+      ? `<button class="btn btn-primary btn-sm" onclick="viewCalibDoc('${c.id}')">📄 ดูเอกสาร <span style="background:rgba(255,255,255,0.3);padding:1px 5px;border-radius:8px;font-size:10px;">${c.files.length}</span></button>`
+      : `<button class="btn btn-outline btn-sm" style="color:var(--text3);" onclick="openCalibFormEdit('${c.id}')">📎 แนบเอกสาร</button>`;
+    return `<tr>
+      <td><strong style="color:var(--primary);">${c.equipCode}</strong></td>
+      <td>
+        <div style="font-weight:600;font-size:13px;">${c.equipName}</div>
+        <div style="font-size:11px;color:var(--text3);">รหัสใบ: ${c.id}</div>
+      </td>
+      <td>${c.dept}</td>
+      <td>${c.calibDate}</td>
+      <td style="font-size:12px;">${c.by}</td>
+      <td><span style="${nextDateColor(st)}">${c.nextDate}${st==='over'?' <span style="font-size:10px;">(เกินกำหนด)</span>':''}</span></td>
+      <td>${calibStatusBadge(st, c.result)}</td>
+      <td>${fileBtn}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="icon-btn edit" onclick="openCalibFormEdit('${c.id}')" title="แก้ไข/แนบไฟล์">✏️</button>
+          <button class="icon-btn del" onclick="deleteCalib('${c.id}')" title="ลบ">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  const el = document.getElementById('calibCount');
+  if (el) el.textContent = `รวม ${data.length} รายการ`;
+}
+
+function filterCalib(q) {
+  const filtered = calibData.filter(c =>
+    c.equipName.toLowerCase().includes(q.toLowerCase()) ||
+    c.equipCode.toLowerCase().includes(q.toLowerCase()) ||
+    c.dept.toLowerCase().includes(q.toLowerCase()) ||
+    c.by.toLowerCase().includes(q.toLowerCase())
+  );
+  renderCalibTable(filtered);
+}
+function filterCalibDept(dept) { renderCalibTable(dept ? calibData.filter(c=>c.dept===dept) : calibData); }
+function filterCalibStatus(val) {
+  if (!val) { renderCalibTable(calibData); return; }
+  renderCalibTable(calibData.filter(c => getCalibStatus(c.nextDate) === val));
+}
+
+// Populate equipment dropdown in calib form
+function populateCalibEquipSelect() {
+  const sel = document.getElementById('calibEquipCode');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- เลือกเครื่องมือจากทะเบียน --</option>';
+  equipmentData.forEach(e => {
+    sel.innerHTML += `<option value="${e.code}">${e.code} – ${e.name} (${e.dept})</option>`;
+  });
+}
+
+function autoFillCalibEquip(code) {
+  const e = equipmentData.find(x => x.code === code);
+  if (!e) return;
+  document.getElementById('calibCode').value = e.code;
+  document.getElementById('calibDeptInput').value = e.dept;
+}
+
+function openCalibForm() {
+  populateCalibEquipSelect();
+  document.getElementById('calibModalTitle').textContent = 'บันทึกการสอบเทียบใหม่';
+  document.getElementById('calibEditId').value = '';
+  document.getElementById('calibEquipCode').value = '';
+  document.getElementById('calibCode').value = '';
+  document.getElementById('calibDeptInput').value = '';
+  document.getElementById('calibDate').value = '';
+  document.getElementById('calibNextDate').value = '';
+  document.getElementById('calibBy').value = '';
+  document.getElementById('calibResult').value = 'ผ่าน';
+  document.getElementById('calibNote').value = '';
+  calibFilesTemp = [];
+  renderCalibFileList();
+  openModal('addCalibModal');
+}
+
+function openCalibFormEdit(id) {
+  const c = calibData.find(x => x.id === id);
+  if (!c) return;
+  populateCalibEquipSelect();
+  document.getElementById('calibModalTitle').textContent = 'แก้ไขการสอบเทียบ – ' + c.equipCode;
+  document.getElementById('calibEditId').value = id;
+  document.getElementById('calibEquipCode').value = c.equipCode;
+  document.getElementById('calibCode').value = c.equipCode;
+  document.getElementById('calibDeptInput').value = c.dept;
+  const toISO = (td) => { const p = td.split('/'); return p.length===3 ? `${parseInt(p[2])-543}-${p[1]}-${p[0]}` : ''; };
+  document.getElementById('calibDate').value = toISO(c.calibDate);
+  document.getElementById('calibNextDate').value = toISO(c.nextDate);
+  document.getElementById('calibBy').value = c.by;
+  document.getElementById('calibResult').value = c.result;
+  document.getElementById('calibNote').value = c.note;
+  calibFilesTemp = [...(c.files || [])];
+  renderCalibFileList();
+  openModal('addCalibModal');
+}
+
+// ===== SYNC HELPER: calibData ↔ equipHistory =====
+
+// แปลง calibData record → equipHistory.calib entry
+function calibRecordToHistEntry(rec) {
+  return {
+    id: rec.id,
+    date: rec.calibDate,
+    nextDate: rec.nextDate,
+    by: rec.by,
+    result: rec.result,
+    note: rec.note || '',
+  };
+}
+
+// sync calibData ทั้งหมด → equipHistory (เรียกครั้งแรกตอน init)
+function syncAllCalibToHistory() {
+  calibData.forEach(rec => {
+    const hist = getHistory(rec.equipCode);
+    // ใส่ถ้ายังไม่มี id นี้
+    if (!hist.calib.find(c => c.id === rec.id)) {
+      hist.calib.push(calibRecordToHistEntry(rec));
+    }
+  });
+  // เรียง ล่าสุดก่อน
+  Object.values(equipHistory).forEach(h => {
+    h.calib.sort((a, b) => {
+      const toMS = (td) => { const iso = thaiDateToISO(td); return iso ? new Date(iso).getTime() : 0; };
+      return toMS(b.date) - toMS(a.date);
+    });
+  });
+}
+
+function saveCalib() {
+  const equipCode = document.getElementById('calibCode').value.trim() || document.getElementById('calibEquipCode').value;
+  const calibDate = document.getElementById('calibDate').value;
+  const nextDate = document.getElementById('calibNextDate').value;
+  const by = document.getElementById('calibBy').value.trim();
+  const result = document.getElementById('calibResult').value;
+
+  if (!equipCode || equipCode === '-- เลือกเครื่องมือจากทะเบียน --') { alert('กรุณาเลือกเครื่องมือ'); return; }
+  if (!calibDate) { alert('กรุณาระบุวันที่สอบเทียบ'); return; }
+  if (!nextDate) { alert('กรุณาระบุวันครบกำหนดถัดไป'); return; }
+  if (!by) { alert('กรุณาระบุผู้สอบเทียบ'); return; }
+
+  const equip = equipmentData.find(e => e.code === equipCode);
+  const editId = document.getElementById('calibEditId').value;
+
+  const record = {
+    id: editId || 'CAL-' + String(Date.now()),
+    equipCode,
+    equipName: equip ? equip.name : equipCode,
+    dept: equip ? equip.dept : document.getElementById('calibDeptInput').value,
+    calibDate: isoToThaiDate(calibDate),
+    nextDate: isoToThaiDate(nextDate),
+    by, result,
+    note: document.getElementById('calibNote').value,
+    files: [...calibFilesTemp],
+  };
+
+  if (editId) {
+    const idx = calibData.findIndex(c => c.id === editId);
+    if (idx > -1) calibData[idx] = record;
+    // อัปเดตใน equipHistory ด้วย
+    const hist = getHistory(record.equipCode);
+    const hidx = hist.calib.findIndex(c => c.id === editId);
+    if (hidx > -1) hist.calib[hidx] = calibRecordToHistEntry(record);
+    else hist.calib.unshift(calibRecordToHistEntry(record));
+    syncCalibToSheet(record);  // ← sync to Google Sheets (update)
+  } else {
+    calibData.unshift(record);
+    // เพิ่มใน equipHistory ด้วย
+    const hist = getHistory(record.equipCode);
+    hist.calib.unshift(calibRecordToHistEntry(record));
+    syncCalibToSheet(record);  // ← sync to Google Sheets
+  }
+
+  renderCalibTable(calibData);
+  closeModal('addCalibModal');
+  showToast(`💾 บันทึกการสอบเทียบ ${equipCode} เรียบร้อย${calibFilesTemp.length ? ` (แนบ ${calibFilesTemp.length} ไฟล์)` : ''}`);
+}
+
+function deleteCalib(id) {
+  const c = calibData.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`ต้องการลบบันทึกการสอบเทียบ ${c.equipCode} – ${c.equipName}?`)) return;
+  calibData = calibData.filter(x => x.id !== id);
+  // sync ลบออกจาก equipHistory ด้วย
+  const hist = getHistory(c.equipCode);
+  hist.calib = hist.calib.filter(x => x.id !== id);
+  syncDeleteCalibToSheet(id);  // ← sync to Google Sheets
+  renderCalibTable(calibData);
+  showToast('ลบบันทึกการสอบเทียบแล้ว');
+}
+
+// ===== FILE HANDLING =====
+function handleCalibFiles(fileList) {
+  Array.from(fileList).forEach(f => {
+    if (f.size > 10 * 1024 * 1024) { alert(`ไฟล์ "${f.name}" ขนาดเกิน 10MB`); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      calibFilesTemp.push({ name: f.name, type: f.type, size: f.size, dataURL: e.target.result });
+      renderCalibFileList();
+    };
+    reader.readAsDataURL(f);
+  });
+  document.getElementById('calibFileInput').value = '';
+}
+
+function handleCalibDrop(event) {
+  event.preventDefault();
+  const dz = document.getElementById('calibDropZone');
+  dz.style.borderColor = 'var(--border)';
+  dz.style.background = '#FAFCFF';
+  handleCalibFiles(event.dataTransfer.files);
+}
+
+function renderCalibFileList() {
+  const el = document.getElementById('calibFileList');
+  if (!el) return;
+  if (calibFilesTemp.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = calibFilesTemp.map((f, i) => {
+    const icon = f.type === 'application/pdf' ? '📕' : f.type.startsWith('image') ? '🖼️' : '📝';
+    const size = f.size < 1024*1024 ? Math.round(f.size/1024) + ' KB' : (f.size/1024/1024).toFixed(1) + ' MB';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F4F8FC;border:1px solid var(--border);border-radius:var(--radius-sm);">
+      <span style="font-size:18px;">${icon}</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+        <div style="font-size:11px;color:var(--text3);">${size}</div>
+      </div>
+      <button onclick="previewTempFile(${i})" style="background:var(--info);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:inherit;">👁️ ดู</button>
+      <button onclick="removeTempFile(${i})" style="background:var(--danger);color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit;">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function removeTempFile(idx) { calibFilesTemp.splice(idx, 1); renderCalibFileList(); }
+
+function previewTempFile(idx) {
+  const f = calibFilesTemp[idx];
+  openFileViewer(f.name, f.type, f.dataURL);
+}
+
+// ===== VIEW DOCUMENT MODAL =====
+function viewCalibDoc(calibId) {
+  const c = calibData.find(x => x.id === calibId);
+  if (!c) return;
+  const info = document.getElementById('viewDocInfo');
+  const fileList = document.getElementById('viewDocFileList');
+  const preview = document.getElementById('viewDocPreview');
+  document.getElementById('viewDocTitle').textContent = `เอกสารสอบเทียบ – ${c.equipName}`;
+  info.innerHTML = `<div style="display:flex;gap:20px;flex-wrap:wrap;">
+    <span>📅 วันสอบเทียบ: <strong>${c.calibDate}</strong></span>
+    <span>⏰ ครบกำหนด: <strong>${c.nextDate}</strong></span>
+    <span>👤 โดย: <strong>${c.by}</strong></span>
+    <span>✅ ผล: <strong>${c.result}</strong></span>
+  </div>`;
+  preview.innerHTML = '';
+  if (!c.files || c.files.length === 0) {
+    fileList.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text3);">
+      <div style="font-size:40px;margin-bottom:12px;">📭</div>
+      <div style="font-size:14px;font-weight:600;">ยังไม่มีเอกสารแนบ</div>
+      <div style="font-size:12px;margin-top:6px;">กด <strong>✏️ แก้ไข</strong> เพื่อแนบไฟล์เอกสาร</div>
+      <button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="closeModal('viewDocModal');openCalibFormEdit('${c.id}')">📎 แนบเอกสารตอนนี้</button>
+    </div>`;
+  } else {
+    fileList.innerHTML = c.files.map((f, i) => {
+      const icon = f.type === 'application/pdf' ? '📕' : f.type.startsWith('image') ? '🖼️' : '📝';
+      const size = f.size < 1024*1024 ? Math.round(f.size/1024) + ' KB' : (f.size/1024/1024).toFixed(1) + ' MB';
+      return `<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#F4F8FC;border:1px solid var(--border);border-radius:var(--radius-sm);">
+        <span style="font-size:24px;">${icon}</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:600;">${f.name}</div>
+          <div style="font-size:11px;color:var(--text3);">${size}</div>
+        </div>
+        <button onclick="previewDocFile('${calibId}',${i})" style="background:var(--primary);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600;font-family:inherit;">👁️ เปิดดู</button>
+        <button onclick="downloadDocFile('${calibId}',${i})" style="background:var(--success);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600;font-family:inherit;">⬇️ ดาวน์โหลด</button>
+      </div>`;
+    }).join('');
+  }
+  openModal('viewDocModal');
+}
+
+function previewDocFile(calibId, idx) {
+  const c = calibData.find(x => x.id === calibId);
+  if (!c || !c.files[idx]) return;
+  const f = c.files[idx];
+  openFileViewer(f.name, f.type, f.dataURL);
+}
+
+function downloadDocFile(calibId, idx) {
+  const c = calibData.find(x => x.id === calibId);
+  if (!c || !c.files[idx]) return;
+  const f = c.files[idx];
+  const a = document.createElement('a');
+  a.href = f.dataURL;
+  a.download = f.name;
+  a.click();
+  showToast('⬇️ ดาวน์โหลด ' + f.name);
+}
+
+// ===== UNIVERSAL FILE VIEWER =====
+function openFileViewer(name, type, dataURL) {
+  const preview = document.getElementById('viewDocPreview');
+  if (preview) {
+    if (type === 'application/pdf') {
+      preview.innerHTML = `<div style="margin-top:12px;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+        <div style="background:var(--primary);color:#fff;padding:8px 14px;font-size:12px;font-weight:600;">📕 ${name}</div>
+        <iframe src="${dataURL}" style="width:100%;height:500px;border:none;display:block;"></iframe>
+      </div>`;
+    } else if (type.startsWith('image/')) {
+      preview.innerHTML = `<div style="margin-top:12px;text-align:center;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+        <div style="background:var(--primary);color:#fff;padding:8px 14px;font-size:12px;font-weight:600;text-align:left;">🖼️ ${name}</div>
+        <img src="${dataURL}" style="max-width:100%;max-height:500px;object-fit:contain;display:block;margin:auto;padding:12px;">
+      </div>`;
+    } else {
+      // Office files – offer download
+      preview.innerHTML = `<div style="margin-top:12px;padding:20px;text-align:center;background:#FFF8E8;border:1px solid #F0C060;border-radius:var(--radius-sm);">
+        <div style="font-size:32px;margin-bottom:8px;">📝</div>
+        <div style="font-size:13px;font-weight:600;">ไฟล์ ${name}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;">ไม่สามารถแสดงตัวอย่างในเบราว์เซอร์ได้ กรุณาดาวน์โหลดเพื่อเปิด</div>
+      </div>`;
+    }
+    preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    // Fallback: open in new tab
+    const w = window.open();
+    if (w) { w.document.write(`<img src="${dataURL}" style="max-width:100%;">`); }
+  }
+}
+
+// Init calibration table on load + sync to equipHistory
+renderCalibTable(calibData);
+syncAllCalibToHistory();
+
+
+
+// ============================================================
+//  GOOGLE SHEETS INTEGRATION
+//  วาง URL ของ Web App ที่ Deploy แล้วตรงนี้
+// ============================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwK9O-sKwrQwCYc9acrbnanVPgPtRFpNEpvLEmR5MzSEgmWPAPXrToSYtlFJZzgD3Qf/exec';
+
+// สถานะการเชื่อมต่อ
+let gasConnected = false;
+let gasSyncing = false;
+
+// ===== STATUS INDICATOR =====
+function createSyncIndicator() {
+  const el = document.createElement('div');
+  el.id = 'syncIndicator';
+  el.style.cssText = `
+    position:fixed; bottom:24px; left:${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w'))||260}px;
+    margin-left:16px; display:flex; align-items:center; gap:8px;
+    background:#fff; border:1px solid var(--border); border-radius:20px;
+    padding:5px 14px; font-size:12px; font-weight:600;
+    box-shadow:0 2px 12px rgba(0,0,0,0.10); z-index:999; transition:all 0.3s;
+  `;
+  el.innerHTML = `<span id="syncDot" style="width:8px;height:8px;border-radius:50%;background:#ccc;flex-shrink:0;"></span>
+    <span id="syncText">กำลังตรวจสอบ Google Sheets...</span>`;
+  document.body.appendChild(el);
+}
+
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById('syncDot');
+  const text = document.getElementById('syncText');
+  if (!dot || !text) return;
+  const colors = { ok:'#2D9B4F', loading:'#E07B00', error:'#C0392B', idle:'#8A9BAC' };
+  dot.style.background = colors[state] || colors.idle;
+  if (state === 'loading') dot.style.animation = 'pulse 1s infinite';
+  else dot.style.animation = '';
+  text.textContent = msg;
+  gasConnected = (state === 'ok');
+}
+
+// pulse animation
+const styleEl = document.createElement('style');
+styleEl.textContent = `@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }`;
+document.head.appendChild(styleEl);
+
+// ===== CORE API CALL =====
+// GAS Web App ต้องใช้ fetch แบบ no-redirect + mode:cors จึงจะทำงานได้
+async function gasCall(params) {
+  if (!GAS_URL) return null;
+  setSyncStatus('loading', 'กำลังซิงค์...');
+  try {
+    let res, json;
+
+    if (!params.body) {
+      // GET request
+      const qs = new URLSearchParams(params.query || {}).toString();
+      const url = GAS_URL + (qs ? '?' + qs : '');
+      res = await fetch(url, { redirect: 'follow' });
+      json = await res.json();
+    } else {
+      // POST — GAS รองรับ CORS ผ่าน fetch mode cors ตามปกติ
+      res = await fetch(GAS_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(params.body),
+      });
+      json = await res.json();
+    }
+
+    setSyncStatus('ok', `ซิงค์ล่าสุด ${new Date().toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'})}`);
+    return json;
+  } catch (err) {
+    setSyncStatus('error', 'เชื่อมต่อ Sheets ไม่ได้ (บันทึกในเครื่องแทน)');
+    console.warn('GAS Error:', err);
+    return null;
+  }
+}
+
+// ===== PING / LOAD ALL ON START =====
+async function initGAS() {
+  if (!GAS_URL) {
+    setSyncStatus('idle', '⚠️ ยังไม่ได้ตั้งค่า Google Sheets URL');
+    return;
+  }
+  setSyncStatus('loading', 'กำลังเชื่อมต่อ Google Sheets...');
+  const res = await gasCall({ query: { action: 'ping' } });
+  if (!res || !res.ok) {
+    setSyncStatus('error', 'เชื่อมต่อ Sheets ไม่สำเร็จ');
+    return;
+  }
+  setSyncStatus('loading', 'กำลังโหลดข้อมูลจาก Sheets...');
+  showToast('📡 กำลังดึงข้อมูลจาก Google Sheets...');
+  await loadAllFromSheets();
+}
+
+async function loadAllFromSheets() {
+  const res = await gasCall({ query: { action: 'getAll' } });
+  if (!res || !res.ok) return;
+
+  // ===== Equipment =====
+  if (res.equipment && res.equipment.length > 0) {
+    // Merge: Sheets ชนะ (overwrite sample data ด้วยข้อมูลจริง)
+    const sheetCodes = new Set(res.equipment.map(e => e.code));
+    // ลบ sample data ที่ไม่มีใน Sheets
+    const toKeep = equipmentData.filter(e => !sheetCodes.has(e.code));
+    equipmentData.length = 0;
+    res.equipment.forEach(row => equipmentData.push(sheetRowToEquip(row)));
+    toKeep.forEach(e => equipmentData.push(e));
+    renderEquipTable(equipmentData);
+  }
+
+  // ===== Calib =====
+  if (res.calib && res.calib.length > 0) {
+    const sheetIds = new Set(res.calib.map(c => c.id));
+    calibData = calibData.filter(c => !sheetIds.has(c.id));
+    res.calib.forEach(row => calibData.unshift(sheetRowToCalib(row)));
+    renderCalibTable(calibData);
+    syncAllCalibToHistory();
+  }
+
+  // ===== Repair history =====
+  if (res.repair && res.repair.length > 0) {
+    res.repair.forEach(row => {
+      const hist = getHistory(row.equipCode);
+      if (!hist.repair.find(r => r.id === row.id)) {
+        hist.repair.push({
+          id: row.id, date: row.repairDate, detail: row.symptom,
+          by: row.by, cost: row.cost, status: row.status,
+          note: `Downtime: ${row.downtimeDays||'-'} | ${row.note||''}`,
+        });
+      }
+    });
+  }
+
+  // ===== PM history =====
+  if (res.pm && res.pm.length > 0) {
+    res.pm.forEach(row => {
+      const hist = getHistory(row.equipCode);
+      if (!hist.pm.find(p => p.id === row.id)) {
+        hist.pm.push({ id:row.id, date:row.pmDate, detail:row.detail, by:row.by, note:row.note||'' });
+      }
+    });
+  }
+
+  // ===== Borrow history =====
+  if (res.borrow && res.borrow.length > 0) {
+    res.borrow.forEach(row => {
+      const hist = getHistory(row.equipCode);
+      if (!hist.borrow.find(b => b.id === row.id)) {
+        hist.borrow.push({
+          id:row.id, dateOut:row.dateOut, dateIn:row.dateIn||'-',
+          borrower:row.borrower, dept:row.borrowDept, reason:row.reason,
+          status:row.status, condition:row.condition||'-',
+        });
+      }
+    });
+  }
+
+  setSyncStatus('ok', `โหลดข้อมูลจาก Sheets แล้ว • ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}`);
+  showToast('✅ โหลดข้อมูลจาก Google Sheets เรียบร้อย');
+}
+
+// ===== ROW CONVERTERS =====
+function sheetRowToEquip(row) {
+  return {
+    code: row.code, name: row.name, brand: row.brand, model: row.model,
+    dept: row.dept, serial: row.serial, manufacturer: row.manufacturer,
+    country: row.country, supplier: row.supplier, techPhone: row.techPhone,
+    price: row.price, year: row.year, receiveDate: row.receiveDate,
+    warrantyEnd: row.warrantyEnd, batteryDate: row.batteryDate,
+    pmFreq: row.pmFreq, status: row.status, source: row.source, note: row.note,
+  };
+}
+function sheetRowToCalib(row) {
+  return {
+    id: row.id, equipCode: row.equipCode, equipName: row.equipName,
+    dept: row.dept, calibDate: row.calibDate, nextDate: row.nextDate,
+    by: row.by, result: row.result, note: row.note, files: [],
+  };
+}
+
+// ===== SYNC HOOKS — เรียกหลัง save ทุกครั้ง =====
+
+async function syncEquipToSheet(equip) {
+  if (!GAS_URL || !equip) return;
+  await gasCall({ body: { action: 'saveEquipment', data: { ...equip, updatedAt: '' } } });
+}
+
+async function syncRepairToSheet(repairData) {
+  if (!GAS_URL) return;
+  await gasCall({ body: { action: 'saveRepair', data: { ...repairData, createdAt: '' } } });
+}
+
+async function syncPMToSheet(pmData) {
+  if (!GAS_URL) return;
+  await gasCall({ body: { action: 'savePM', data: { ...pmData, createdAt: '' } } });
+}
+
+async function syncCalibToSheet(calibRecord) {
+  if (!GAS_URL) return;
+  await gasCall({ body: { action: 'saveCalib', data: { ...calibRecord, createdAt: '' } } });
+}
+
+async function syncDeleteCalibToSheet(id) {
+  if (!GAS_URL) return;
+  await gasCall({ body: { action: 'deleteCalib', id } });
+}
+
+async function syncDeleteEquipToSheet(code) {
+  if (!GAS_URL) return;
+  await gasCall({ body: { action: 'deleteEquipment', code } });
+}
+
+async function syncBorrowToSheet(borrowRecord) {
+  if (!GAS_URL) return;
+  await gasCall({ body: { action: 'saveBorrow', data: { ...borrowRecord, createdAt: '' } } });
+}
+
+
+// ===== CLEAR DATA (ล้างข้อมูลตัวอย่าง เพื่อเริ่มใช้งานจริง) =====
+let _clearDataType = '';
+
+function updateSettingsCounts() {
+  const ec = document.getElementById('equipCount');
+  const cc = document.getElementById('calibCount2');
+  const hc = document.getElementById('histCount');
+  if (ec) ec.textContent = equipmentData.length + ' รายการ';
+  if (cc) cc.textContent = calibData.length + ' รายการ';
+  if (hc) {
+    let total = 0;
+    Object.values(equipHistory).forEach(h => {
+      total += (h.repair||[]).length + (h.pm||[]).length + (h.calib||[]).length + (h.borrow||[]).length;
+    });
+    hc.textContent = total + ' รายการ';
+  }
+}
+
+function confirmClearData(type) {
+  _clearDataType = type;
+  const titles = {
+    equipment: 'ล้างข้อมูลทะเบียนเครื่องมือ',
+    calib:     'ล้างข้อมูลทะเบียนสอบเทียบ',
+    history:   'ล้างประวัติซ่อม / PM / ยืม-คืน',
+    all:       'ล้างข้อมูลทั้งหมด เพื่อเริ่มใช้งานจริง',
+  };
+  const descs = {
+    equipment: `จะลบข้อมูลเครื่องมือแพทย์ทั้งหมด <strong>${equipmentData.length} รายการ</strong> ออกจากโปรแกรม`,
+    calib:     `จะลบบันทึกการสอบเทียบทั้งหมด <strong>${calibData.length} รายการ</strong> ออกจากโปรแกรม`,
+    history:   `จะลบประวัติการซ่อม, บำรุงรักษา, สอบเทียบ และยืม-คืน ของทุกเครื่องมือทั้งหมด`,
+    all:       `จะลบ <strong>ข้อมูลทั้งหมด</strong> ในโปรแกรม ได้แก่<br>
+      • ทะเบียนเครื่องมือ ${equipmentData.length} รายการ<br>
+      • ทะเบียนสอบเทียบ ${calibData.length} รายการ<br>
+      • ประวัติซ่อม / PM / ยืม-คืน ทุกรายการ<br><br>
+      โปรแกรมจะว่างเปล่าพร้อมสำหรับ <strong>การใช้งานจริง</strong> ✅`,
+  };
+  document.getElementById('clearModalTitle').textContent = titles[type] || 'ล้างข้อมูล';
+  document.getElementById('clearModalDesc').innerHTML = descs[type] || '';
+  document.getElementById('clearConfirmCheck').checked = false;
+  document.getElementById('clearConfirmBtn').disabled = true;
+  openModal('clearDataModal');
+}
+
+function executeClearData() {
+  const type = _clearDataType;
+
+  if (type === 'equipment' || type === 'all') {
+    equipmentData.splice(0, equipmentData.length);
+    renderEquipTable(equipmentData);
+  }
+
+  if (type === 'calib' || type === 'all') {
+    calibData.splice(0, calibData.length);
+    renderCalibTable(calibData);
+  }
+
+  if (type === 'history' || type === 'all') {
+    Object.keys(equipHistory).forEach(k => {
+      equipHistory[k] = { repair:[], pm:[], calib:[], borrow:[] };
+    });
+  }
+
+  if (type === 'all') {
+    // reset repair badge
+    const badge = document.getElementById('repairBadge');
+    if (badge) badge.textContent = '0';
+  }
+
+  closeModal('clearDataModal');
+  updateSettingsCounts();
+
+  const msgs = {
+    equipment: '✅ ล้างทะเบียนเครื่องมือแล้ว — พร้อมเพิ่มข้อมูลจริง',
+    calib:     '✅ ล้างข้อมูลสอบเทียบแล้ว',
+    history:   '✅ ล้างประวัติทั้งหมดแล้ว',
+    all:       '✅ ล้างข้อมูลทั้งหมดแล้ว — ระบบพร้อมใช้งานจริง 🎉',
+  };
+  showToast(msgs[type] || '✅ ล้างข้อมูลแล้ว');
+
+  if (type === 'all') {
+    setTimeout(() => showPage('equipment'), 1000);
+  }
+}
+
+// อัปเดต count ทุกครั้งที่เข้าหน้าตั้งค่า (patch showPage)
+const _origShowPage = showPage;
+showPage = function(id) {
+  _origShowPage(id);
+  if (id === 'settings') setTimeout(updateSettingsCounts, 150);
+};
+
+// ===== INIT =====
+createSyncIndicator();
+window.addEventListener('load', () => { setTimeout(initGAS, 500); });
+</script>
+</body>
+</html>
